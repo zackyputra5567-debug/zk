@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f7">
+<title>Catatan</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--text:#17202a;--accent:#1f6f5c;--on:#fff;--font:system-ui,sans-serif;--size:16px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:var(--size)/1.55 var(--font);padding:env(safe-area-inset-top) 0 90px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid color-mix(in srgb,var(--text) 20%,transparent);border-radius:8px;padding:8px 14px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header,main{max-width:960px;margin:auto;padding:16px}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+h1{margin-right:auto;font-size:1.6em}
+input[type=search],select{width:100%;background:var(--card);border:1px solid color-mix(in srgb,var(--text) 20%,transparent);border-radius:8px;padding:10px 12px}
+#list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#list.rows{grid-template-columns:1fr}
+.note{display:block;text-align:left;width:100%;padding:12px 14px;overflow:hidden;overflow-wrap:anywhere}
+.note.pin{border-top:4px solid var(--accent)}
+.note b{display:block}
+.note p{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;opacity:.8;font-size:.9em}
+.rows .note p{-webkit-line-clamp:2}
+.note small{display:block;margin-top:8px;opacity:.65;font-size:.75em}
+#empty{text-align:center;padding:48px 16px;opacity:.7}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#add{position:fixed;right:max(16px,calc(50% - 464px));bottom:calc(20px + env(safe-area-inset-bottom));padding:14px 20px;border-radius:30px}
+dialog{background:var(--bg);color:var(--text);border:0;border-radius:14px;padding:16px;width:min(640px,94vw);max-height:92dvh;margin:auto}
+dialog::backdrop{background:#0008}
+#title,#body{width:100%;background:var(--card);border:0;border-radius:8px;padding:12px}
+#title{font-weight:700;margin-bottom:8px}
+#body{height:52dvh;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bar .end{margin-left:auto}
+label{display:block;margin-top:12px}
+.colors{display:none;grid-template-columns:1fr 1fr;gap:0 12px}
+input[type=color]{display:block;width:100%;height:40px;border:0;background:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Catatan</h1><button id="view"></button><button id="gear">Pengaturan</button></div>
+  <input type="search" id="q" placeholder="Cari catatan" aria-label="Cari catatan">
+</header>
+<main><div id="list"></div><div id="empty"></div></main>
+<button id="add" class="primary">+ Catatan baru</button>
+
+<dialog id="editor">
+  <input id="title" placeholder="Judul" aria-label="Judul">
+  <textarea id="body" placeholder="Tulis di sini" aria-label="Isi catatan"></textarea>
+  <div class="bar"><button id="pin"></button><button id="del">Hapus</button><button id="done" class="primary end">Selesai</button></div>
+</dialog>
+
+<dialog id="settings">
+  <h2>Pengaturan</h2>
+  <label>Tema<select id="theme"><option value="light">Terang</option><option value="dark">Gelap</option><option value="sepia">Sepia</option><option value="custom">Warna sendiri</option></select></label>
+  <div class="colors" id="colors">
+    <label>Latar<input type="color" id="bg"></label>
+    <label>Kartu<input type="color" id="card"></label>
+    <label>Teks<input type="color" id="text"></label>
+    <label>Aksen<input type="color" id="accent"></label>
+  </div>
+  <label>Jenis huruf<select id="font"><option value="system-ui,sans-serif">Sans-serif</option><option value="Georgia,serif">Serif</option><option value="ui-monospace,monospace">Monospace</option></select></label>
+  <label>Ukuran teks<input type="range" id="size" min="13" max="24"></label>
+  <div class="bar"><button id="export">Export catatan</button><button id="import">Import catatan</button><button id="close" class="primary end">Tutup</button></div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const themes={light:['#f3f5f7','#ffffff','#17202a','#1f6f5c'],dark:['#14181d','#212830','#e8edf2','#6fd0b4'],sepia:['#efe3c8','#f8efda','#48382a','#8a4f1d']};
+const keys=['bg','card','text','accent'];
+let broken=false;
+function load(k,def){
+  try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}
+  catch(e){broken=true;return def}
+}
+let notes=load('notes',[]);
+if(!Array.isArray(notes)){notes=[];broken=true}
+const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light]},load('settings',{}));
+let current=null;
+
+function save(){
+  if(broken)return;
+  try{localStorage.setItem('notes',JSON.stringify(notes));localStorage.setItem('settings',JSON.stringify(set))}
+  catch(e){alert('Gagal menyimpan. Penyimpanan penuh atau diblokir. Export catatanmu sekarang.')}
+}
+function apply(){
+  const c=set.theme==='custom'?set.custom:themes[set.theme]||themes.light;
+  const s=document.documentElement.style;
+  keys.forEach((k,i)=>{s.setProperty('--'+k,c[i]);$(k).value=set.custom[i]});
+  const n=parseInt(c[3].slice(1),16);
+  s.setProperty('--on',(n>>16)*.299+(n>>8&255)*.587+(n&255)*.114>150?'#000':'#fff');
+  s.setProperty('--font',set.font);s.setProperty('--size',set.size+'px');
+  document.querySelector('[name=theme-color]').content=c[0];
+  $('theme').value=set.theme;$('font').value=set.font;$('size').value=set.size;
+  $('colors').style.display=set.theme==='custom'?'grid':'none';
+  $('list').className=set.rows?'rows':'';
+  $('view').textContent=set.rows?'Grid':'List';
+}
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+function render(){
+  const q=$('q').value.toLowerCase();
+  const shown=notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q))
+    .sort((a,b)=>b.pin-a.pin||b.time-a.time);
+  $('list').replaceChildren(...shown.map(n=>{
+    const b=el('button','');b.className='note'+(n.pin?' pin':'');
+    b.append(el('b',n.title||'Tanpa judul'),el('p',n.body),el('small',(n.pin?'Disematkan, ':'')+new Date(n.time).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})));
+    b.onclick=()=>open(n);return b;
+  }));
+  $('empty').textContent=shown.length?'':q?'Tidak ada catatan yang cocok.':'Belum ada catatan. Ketuk "Catatan baru" untuk mulai.';
+}
+function open(n){
+  current=n;$('title').value=n.title;$('body').value=n.body;
+  $('pin').textContent=n.pin?'Lepas sematan':'Sematkan';
+  $('editor').showModal();
+}
+$('add').onclick=()=>{
+  const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2),title:'',body:'',pin:false,time:Date.now()};
+  notes.push(n);open(n);$('title').focus();
+};
+$('title').oninput=$('body').oninput=()=>{
+  current.title=$('title').value;current.body=$('body').value;current.time=Date.now();save();
+};
+$('pin').onclick=()=>{current.pin=!current.pin;$('pin').textContent=current.pin?'Lepas sematan':'Sematkan';save()};
+$('del').onclick=()=>{
+  if(!confirm('Hapus catatan ini?'))return;
+  notes=notes.filter(n=>n!==current);save();$('editor').close();
+};
+$('done').onclick=()=>$('editor').close();
+$('editor').onclose=()=>{
+  notes=notes.filter(n=>n.title.trim()||n.body.trim());save();render();
+};
+$('q').oninput=render;
+$('view').onclick=()=>{set.rows=!set.rows;apply();save()};
+$('gear').onclick=()=>$('settings').showModal();
+$('close').onclick=()=>$('settings').close();
+$('theme').onchange=$('font').onchange=$('size').oninput=e=>{set[e.target.id]=e.target.value;apply();save()};
+keys.forEach((k,i)=>$(k).oninput=e=>{set.custom[i]=e.target.value;apply();save()});
+
+$('export').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}));
+  a.download='catatan-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(!Array.isArray(data))throw 0;
+    const map=new Map(notes.map(n=>[n.id,n]));
+    let count=0;
+    for(const d of data){
+      if(!d||typeof d.title!=='string'||typeof d.body!=='string')continue;
+      const n={id:String(d.id||Math.random()),title:d.title,body:d.body,pin:!!d.pin,time:Number(d.time)||Date.now()};
+      const old=map.get(n.id);
+      if(!old||n.time>old.time){map.set(n.id,n);count++}
+    }
+    notes=[...map.values()];save();render();alert(count+' catatan diimport.');
+  }catch(err){alert('File tidak bisa dibaca. Pilih file .json hasil Export.')}
+  e.target.value='';
+};
+
+// Ikon dan manifest dibuat di sini supaya tetap satu file
+function icon(s){
+  const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');
+  x.fillStyle='#1f6f5c';x.fillRect(0,0,s,s);
+  x.fillStyle='#fff';[.3,.46,.62].forEach((y,i)=>x.fillRect(s*.25,s*y,s*(i<2?.5:.32),s*.08));
+  return c.toDataURL();
+}
+const url=location.href.split(/[?#]/)[0];
+const manifest={name:'Catatan',short_name:'Catatan',start_url:url,display:'standalone',background_color:'#f3f5f7',theme_color:'#1f6f5c',
+  icons:[192,512].map(s=>({src:icon(s),sizes:s+'x'+s,type:'image/png'}))};
+for(const [rel,href] of [['manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest))],['icon',icon(192)],['apple-touch-icon',icon(192)]]){
+  const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l);
+}
+
+apply();render();
+if(broken)alert('Data tersimpan tidak bisa dibaca, jadi penyimpanan otomatis dimatikan agar data lama tidak tertimpa.');
+</script>
+</body>
+</html>
