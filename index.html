@@ -54,6 +54,18 @@ label{display:block;margin-top:12px}
 .colors{display:none;grid-template-columns:1fr 1fr;gap:0 12px}
 input[type=color]{display:block;width:100%;height:40px;border:0;background:none}
 input[type=range]{width:100%;accent-color:var(--accent)}
+.s-iphone h1{font-size:2.1em;letter-spacing:-.5px}
+.s-iphone #view{display:none}
+.s-iphone input[type=search]{background:color-mix(in srgb,var(--text) 8%,transparent);border:0;border-radius:12px}
+.s-iphone .chip{border-color:transparent;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.s-iphone .chip.on{background:var(--accent)}
+.s-iphone #list{display:block}
+.sec{margin:20px 0 6px 16px;font-size:.8em;font-weight:600;opacity:.7}
+.s-iphone .grp{background:var(--card);border-radius:12px;overflow:hidden}
+.s-iphone .grp .note{border:0;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:0;background:none}
+.s-iphone .grp .note:first-child{border-top:0}
+.s-iphone .note p{-webkit-line-clamp:1}
+.s-iphone #add{width:56px;height:56px;padding:0;font-size:1.8em;line-height:1}
 </style>
 </head>
 <body>
@@ -85,6 +97,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
 <dialog id="settings">
   <h2>Pengaturan</h2>
+  <label>Gaya tampilan<select id="style"><option value="default">Default</option><option value="iphone">iPhone</option></select></label>
   <label>Tema<select id="theme"><option value="light">Terang</option><option value="dark">Gelap</option><option value="sepia">Sepia</option><option value="custom">Warna sendiri</option></select></label>
   <div class="colors" id="colors">
     <label>Latar<input type="color" id="bg"></label>
@@ -101,6 +114,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <script>
 const $=id=>document.getElementById(id);
 const themes={light:['#f3f5f7','#ffffff','#17202a','#1f6f5c'],dark:['#14181d','#212830','#e8edf2','#6fd0b4'],sepia:['#efe3c8','#f8efda','#48382a','#8a4f1d']};
+const ios={light:['#F2F2F7','#FFFFFF','#1C1C1E','#9A5B00'],dark:['#000000','#1C1C1E','#F2F2F7','#FFB454']};
 const keys=['bg','card','text','accent'];
 let broken=false;
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){broken=true;return d}};
@@ -110,7 +124,8 @@ const raw=load('notes',[]);
 if(!Array.isArray(raw))broken=true;
 let notes=arr(raw).filter(n=>n&&typeof n==='object').map(norm).filter(n=>!n.del||Date.now()-n.del<2592e6);
 let folders=arr(load('folders',[])).map(String);
-const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new'},load('settings',{}));
+const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new',style:'default'},load('settings',{}));
+if(!['default','iphone'].includes(set.style))set.style='default';
 let view='all',cur=null,hist=[],hi=-1,timer;
 
 function save(){
@@ -119,7 +134,7 @@ function save(){
   catch(e){alert('Gagal menyimpan. Penyimpanan penuh atau diblokir. Export catatanmu sekarang.')}
 }
 function apply(){
-  const c=set.theme==='custom'?set.custom:themes[set.theme]||themes.light;
+  const c=set.theme==='custom'?set.custom:(set.style==='iphone'&&ios[set.theme])||themes[set.theme]||themes.light;
   const s=document.documentElement.style;
   keys.forEach((k,i)=>{s.setProperty('--'+k,c[i]);$(k).value=set.custom[i]});
   const n=parseInt(c[3].slice(1),16);
@@ -130,6 +145,8 @@ function apply(){
   $('colors').style.display=set.theme==='custom'?'grid':'none';
   $('list').className=set.rows?'rows':'';
   $('view').textContent=set.rows?'Grid':'List';
+  document.documentElement.className='s-'+set.style;$('style').value=set.style;
+  $('add').textContent=set.style==='iphone'?'+':'+ Catatan baru';$('add').setAttribute('aria-label','Catatan baru');
 }
 function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 const ttl=n=>n.title.trim()||(n.kind==='list'?(n.items[0]||{}).t:n.body.split('\n')[0])||'Tanpa judul';
@@ -160,7 +177,11 @@ function render(){
   let l=notes.filter(n=>tr?n.del:!n.del&&(view==='all'||n.folder===view.slice(2)));
   l=l.filter(n=>(n.title+' '+n.body+' '+n.items.map(i=>i.t).join(' ')).toLowerCase().includes(q));
   l.sort((a,b)=>(tr?0:b.pin-a.pin)||(s==='old'?a.time-b.time:s==='az'?ttl(a).localeCompare(ttl(b),'id'):b.time-a.time));
-  $('list').replaceChildren(...l.map(n=>card(n,tr)));
+  if(set.style==='iphone'){
+    const g=[],f=n=>{const d=(new Date().setHours(0,0,0,0)-new Date(n.time).setHours(0,0,0,0))/864e5;return tr?'Dihapus':n.pin?'Disematkan':d<1?'Hari ini':d<2?'Kemarin':d<8?'7 hari terakhir':'Lebih lama'};
+    l.forEach(n=>{const k=f(n);let x=g.find(y=>y[0]===k);if(!x)g.push(x=[k,[]]);x[1].push(n)});
+    $('list').replaceChildren(...g.flatMap(([k,a])=>{const s=el('div',k);s.className='sec';const d=document.createElement('div');d.className='grp';d.append(...a.map(n=>card(n,tr)));return[s,d]}));
+  }else $('list').replaceChildren(...l.map(n=>card(n,tr)));
   $('empty').textContent=l.length?'':q?'Tidak ada yang cocok.':tr?'Sampah kosong. Catatan terhapus disimpan di sini 30 hari.':'Belum ada catatan. Ketuk "Catatan baru".';
   $('add').hidden=tr;$('purge').hidden=!(tr&&l.length);
   chips();
@@ -246,7 +267,7 @@ $('fclose').onclick=()=>$('fd').close();
 $('view').onclick=()=>{set.rows=!set.rows;apply();save()};
 $('gear').onclick=()=>$('settings').showModal();
 $('close').onclick=()=>$('settings').close();
-$('theme').onchange=$('font').onchange=$('size').oninput=e=>{set[e.target.id]=e.target.value;apply();save()};
+$('theme').onchange=$('font').onchange=$('style').onchange=$('size').oninput=e=>{set[e.target.id]=e.target.value;apply();save();render()};
 keys.forEach((k,i)=>$(k).oninput=e=>{set.custom[i]=e.target.value;apply();save()});
 $('export').onclick=()=>{
   const a=document.createElement('a');
