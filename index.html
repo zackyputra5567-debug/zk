@@ -12,29 +12,43 @@
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--text);font:var(--size)/1.55 var(--font);padding:env(safe-area-inset-top) 0 90px}
 button,input,select,textarea{font:inherit;color:inherit}
-button{background:var(--card);border:1px solid color-mix(in srgb,var(--text) 20%,transparent);border-radius:8px;padding:8px 14px;cursor:pointer}
+button{background:var(--card);border:1px solid color-mix(in srgb,var(--text) 20%,transparent);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 header,main{max-width:960px;margin:auto;padding:16px}
+header{padding-bottom:0}
 .top{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 h1{margin-right:auto;font-size:1.6em}
 input[type=search],select{width:100%;background:var(--card);border:1px solid color-mix(in srgb,var(--text) 20%,transparent);border-radius:8px;padding:10px 12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chip{white-space:nowrap;border-radius:20px;flex:none}
+.chip.on,.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.tools{display:flex;gap:8px;margin-top:8px}
+.tools select{flex:1}
 #list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #list.rows{grid-template-columns:1fr}
 .note{display:block;text-align:left;width:100%;padding:12px 14px;overflow:hidden;overflow-wrap:anywhere}
 .note.pin{border-top:4px solid var(--accent)}
-.note b{display:block}
+.nh{display:flex;gap:8px;justify-content:space-between}
+.nh span{font-size:.75em;opacity:.65;flex:none;padding-top:3px}
 .note p{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;opacity:.8;font-size:.9em}
 .rows .note p{-webkit-line-clamp:2}
-.note small{display:block;margin-top:8px;opacity:.65;font-size:.75em}
+.note small{display:block;margin-top:6px;opacity:.65;font-size:.75em}
+.acts{display:flex;gap:8px;margin-top:8px}
 #empty{text-align:center;padding:48px 16px;opacity:.7}
-.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#purge{margin-bottom:10px}
 #add{position:fixed;right:max(16px,calc(50% - 464px));bottom:calc(20px + env(safe-area-inset-bottom));padding:14px 20px;border-radius:30px}
 dialog{background:var(--bg);color:var(--text);border:0;border-radius:14px;padding:16px;width:min(640px,94vw);max-height:92dvh;margin:auto}
 dialog::backdrop{background:#0008}
-#title,#body{width:100%;background:var(--card);border:0;border-radius:8px;padding:12px}
+#title,#body,#fname{width:100%;background:var(--card);border:0;border-radius:8px;padding:12px}
 #title{font-weight:700;margin-bottom:8px}
-#body{height:52dvh;resize:vertical}
+#body{height:44dvh;resize:vertical}
+#items{background:var(--card);border-radius:8px;padding:8px 12px;max-height:44dvh;overflow:auto}
+.it{display:flex;align-items:center;gap:8px;padding:2px 0}
+.it input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.it input[type=text]{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 15%,transparent);padding:8px 0}
+.it.x input[type=text]{text-decoration:line-through;opacity:.6}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bar select{width:auto;flex:1}
 .bar .end{margin-left:auto}
 label{display:block;margin-top:12px}
 .colors{display:none;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -46,14 +60,27 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <header>
   <div class="top"><h1>Catatan</h1><button id="view"></button><button id="gear">Pengaturan</button></div>
   <input type="search" id="q" placeholder="Cari catatan" aria-label="Cari catatan">
+  <div class="chips" id="chips"></div>
+  <div class="tools"><button id="fbtn">Folder</button>
+    <select id="sort" aria-label="Urutkan"><option value="new">Terbaru diubah</option><option value="old">Terlama</option><option value="az">Judul A-Z</option></select></div>
 </header>
-<main><div id="list"></div><div id="empty"></div></main>
+<main><button id="purge" hidden>Kosongkan sampah</button><div id="list"></div><div id="empty"></div></main>
 <button id="add" class="primary">+ Catatan baru</button>
 
 <dialog id="editor">
   <input id="title" placeholder="Judul" aria-label="Judul">
+  <div class="bar" style="margin:0 0 8px"><select id="fsel" aria-label="Folder"></select><button id="kind"></button></div>
   <textarea id="body" placeholder="Tulis di sini" aria-label="Isi catatan"></textarea>
-  <div class="bar"><button id="pin"></button><button id="del">Hapus</button><button id="done" class="primary end">Selesai</button></div>
+  <div id="items" hidden></div>
+  <div class="bar"><button id="undo">Urungkan</button><button id="redo">Ulangi</button><button id="share">Bagikan</button><button id="pin"></button><button id="del">Hapus</button><button id="done" class="primary end">Selesai</button></div>
+</dialog>
+
+<dialog id="fd">
+  <h2>Folder</h2>
+  <label>Folder baru<input id="fname" placeholder="Nama folder" maxlength="30"></label>
+  <div class="bar"><button id="fadd" class="primary">Tambah</button></div>
+  <div id="fl" style="margin-top:12px"></div>
+  <div class="bar"><button id="fclose" class="end">Tutup</button></div>
 </dialog>
 
 <dialog id="settings">
@@ -76,18 +103,19 @@ const $=id=>document.getElementById(id);
 const themes={light:['#f3f5f7','#ffffff','#17202a','#1f6f5c'],dark:['#14181d','#212830','#e8edf2','#6fd0b4'],sepia:['#efe3c8','#f8efda','#48382a','#8a4f1d']};
 const keys=['bg','card','text','accent'];
 let broken=false;
-function load(k,def){
-  try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}
-  catch(e){broken=true;return def}
-}
-let notes=load('notes',[]);
-if(!Array.isArray(notes)){notes=[];broken=true}
-const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light]},load('settings',{}));
-let current=null;
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){broken=true;return d}};
+const arr=v=>Array.isArray(v)?v:[];
+const norm=n=>({id:String(n.id||Math.random()),title:String(n.title||''),body:String(n.body||''),kind:n.kind==='list'?'list':'text',items:arr(n.items).map(i=>({t:String((i&&i.t)||''),x:!!(i&&i.x)})),folder:String(n.folder||''),pin:!!n.pin,del:Number(n.del)||0,time:Number(n.time)||Date.now()});
+const raw=load('notes',[]);
+if(!Array.isArray(raw))broken=true;
+let notes=arr(raw).filter(n=>n&&typeof n==='object').map(norm).filter(n=>!n.del||Date.now()-n.del<2592e6);
+let folders=arr(load('folders',[])).map(String);
+const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new'},load('settings',{}));
+let view='all',cur=null,hist=[],hi=-1,timer;
 
 function save(){
   if(broken)return;
-  try{localStorage.setItem('notes',JSON.stringify(notes));localStorage.setItem('settings',JSON.stringify(set))}
+  try{localStorage.setItem('notes',JSON.stringify(notes));localStorage.setItem('folders',JSON.stringify(folders));localStorage.setItem('settings',JSON.stringify(set))}
   catch(e){alert('Gagal menyimpan. Penyimpanan penuh atau diblokir. Export catatanmu sekarang.')}
 }
 function apply(){
@@ -98,54 +126,131 @@ function apply(){
   s.setProperty('--on',(n>>16)*.299+(n>>8&255)*.587+(n&255)*.114>150?'#000':'#fff');
   s.setProperty('--font',set.font);s.setProperty('--size',set.size+'px');
   document.querySelector('[name=theme-color]').content=c[0];
-  $('theme').value=set.theme;$('font').value=set.font;$('size').value=set.size;
+  $('theme').value=set.theme;$('font').value=set.font;$('size').value=set.size;$('sort').value=set.sort;
   $('colors').style.display=set.theme==='custom'?'grid':'none';
   $('list').className=set.rows?'rows':'';
   $('view').textContent=set.rows?'Grid':'List';
 }
 function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+const ttl=n=>n.title.trim()||(n.kind==='list'?(n.items[0]||{}).t:n.body.split('\n')[0])||'Tanpa judul';
+const prev=n=>n.kind==='list'?n.items.filter(i=>i.x).length+' dari '+n.items.length+' selesai':n.body;
+function when(t){
+  const day=x=>new Date(x).setHours(0,0,0,0),d=new Date(t),g=(day(Date.now())-day(t))/864e5;
+  return g<1?d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace(':','.'):g<2?'Kemarin':d.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+}
+function card(n,tr){
+  const b=document.createElement(tr?'div':'button');b.className='note'+(n.pin&&!tr?' pin':'');
+  const h=document.createElement('div');h.className='nh';h.append(el('b',ttl(n)),el('span',when(tr?n.del:n.time)));
+  b.append(h,el('p',prev(n)),el('small',[n.pin&&!tr?'Disematkan':'',n.folder].filter(Boolean).join(' · ')));
+  if(tr){
+    const a=document.createElement('div');a.className='acts';
+    const r=el('button','Pulihkan'),d=el('button','Hapus permanen');
+    r.onclick=()=>{n.del=0;save();render()};
+    d.onclick=()=>{if(confirm('Hapus permanen? Ini tidak bisa dibalikin.')){notes=notes.filter(x=>x!==n);save();render()}};
+    a.append(r,d);b.append(a);
+  }else b.onclick=()=>open(n);
+  return b;
+}
+function chips(){
+  const mk=(t,v)=>{const b=el('button',t);b.className='chip'+(view===v?' on':'');b.onclick=()=>{view=v;render()};return b};
+  $('chips').replaceChildren(mk('Semua','all'),...folders.map(f=>mk(f,'f:'+f)),mk('Baru dihapus','trash'));
+}
 function render(){
-  const q=$('q').value.toLowerCase();
-  const shown=notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q))
-    .sort((a,b)=>b.pin-a.pin||b.time-a.time);
-  $('list').replaceChildren(...shown.map(n=>{
-    const b=el('button','');b.className='note'+(n.pin?' pin':'');
-    b.append(el('b',n.title||'Tanpa judul'),el('p',n.body),el('small',(n.pin?'Disematkan, ':'')+new Date(n.time).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})));
-    b.onclick=()=>open(n);return b;
-  }));
-  $('empty').textContent=shown.length?'':q?'Tidak ada catatan yang cocok.':'Belum ada catatan. Ketuk "Catatan baru" untuk mulai.';
+  const q=$('q').value.toLowerCase(),tr=view==='trash',s=set.sort;
+  let l=notes.filter(n=>tr?n.del:!n.del&&(view==='all'||n.folder===view.slice(2)));
+  l=l.filter(n=>(n.title+' '+n.body+' '+n.items.map(i=>i.t).join(' ')).toLowerCase().includes(q));
+  l.sort((a,b)=>(tr?0:b.pin-a.pin)||(s==='old'?a.time-b.time:s==='az'?ttl(a).localeCompare(ttl(b),'id'):b.time-a.time));
+  $('list').replaceChildren(...l.map(n=>card(n,tr)));
+  $('empty').textContent=l.length?'':q?'Tidak ada yang cocok.':tr?'Sampah kosong. Catatan terhapus disimpan di sini 30 hari.':'Belum ada catatan. Ketuk "Catatan baru".';
+  $('add').hidden=tr;$('purge').hidden=!(tr&&l.length);
+  chips();
+}
+
+// Editor
+const snap=()=>JSON.stringify([cur.title,cur.body,cur.items,cur.kind,cur.folder]);
+function push(){const s=snap();if(s===hist[hi])return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>60)hist.shift();hi=hist.length-1}
+function touch(now){cur.time=Date.now();save();clearTimeout(timer);if(now)push();else timer=setTimeout(push,600)}
+function go(d){
+  push();const j=hi+d;if(j<0||j>=hist.length)return;hi=j;
+  [cur.title,cur.body,cur.items,cur.kind,cur.folder]=JSON.parse(hist[hi]);
+  $('title').value=cur.title;$('fsel').value=cur.folder;body();save();
+}
+function row(it,i){
+  const d=document.createElement('div');d.className='it'+(it.x?' x':'');
+  const c=document.createElement('input');c.type='checkbox';c.checked=it.x;c.setAttribute('aria-label','Selesai');
+  c.onchange=()=>{it.x=c.checked;d.classList.toggle('x',it.x);touch(1)};
+  const t=document.createElement('input');t.type='text';t.value=it.t;t.placeholder='Item';t.setAttribute('aria-label','Isi item');
+  t.oninput=()=>{it.t=t.value;touch()};
+  t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();cur.items.splice(i+1,0,{t:'',x:false});touch(1);body();$('items').querySelectorAll('input[type=text]')[i+1].focus()}};
+  const x=el('button','×');x.setAttribute('aria-label','Hapus item');
+  x.onclick=()=>{cur.items.splice(i,1);touch(1);body()};
+  d.append(c,t,x);return d;
+}
+function body(){
+  const L=cur.kind==='list';
+  $('body').hidden=L;$('items').hidden=!L;$('kind').textContent=L?'Jadi teks':'Jadi checklist';
+  $('pin').textContent=cur.pin?'Lepas sematan':'Sematkan';$('body').value=cur.body;
+  const a=el('button','+ Item');
+  a.onclick=()=>{cur.items.push({t:'',x:false});touch(1);body();const l=$('items').querySelectorAll('input[type=text]');l[l.length-1].focus()};
+  $('items').replaceChildren(...cur.items.map(row),a);
 }
 function open(n){
-  current=n;$('title').value=n.title;$('body').value=n.body;
-  $('pin').textContent=n.pin?'Lepas sematan':'Sematkan';
-  $('editor').showModal();
+  cur=n;$('title').value=n.title;
+  $('fsel').replaceChildren(new Option('Tanpa folder',''),...folders.map(f=>new Option(f,f)));$('fsel').value=n.folder;
+  body();hist=[snap()];hi=0;$('editor').showModal();
 }
 $('add').onclick=()=>{
-  const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2),title:'',body:'',pin:false,time:Date.now()};
+  const n=norm({id:Date.now().toString(36)+Math.random().toString(36).slice(2),folder:view.startsWith('f:')?view.slice(2):''});
   notes.push(n);open(n);$('title').focus();
 };
-$('title').oninput=$('body').oninput=()=>{
-  current.title=$('title').value;current.body=$('body').value;current.time=Date.now();save();
+$('title').oninput=()=>{cur.title=$('title').value;touch()};
+$('body').oninput=()=>{cur.body=$('body').value;touch()};
+$('fsel').onchange=()=>{cur.folder=$('fsel').value;touch(1)};
+$('kind').onclick=()=>{
+  push();
+  if(cur.kind==='text'){cur.items=cur.body.split('\n').filter(s=>s.trim()).map(t=>({t,x:false}));if(!cur.items.length)cur.items=[{t:'',x:false}];cur.body='';cur.kind='list'}
+  else{cur.body=cur.items.map(i=>i.t).join('\n');cur.items=[];cur.kind='text'}
+  touch(1);body();
 };
-$('pin').onclick=()=>{current.pin=!current.pin;$('pin').textContent=current.pin?'Lepas sematan':'Sematkan';save()};
-$('del').onclick=()=>{
-  if(!confirm('Hapus catatan ini?'))return;
-  notes=notes.filter(n=>n!==current);save();$('editor').close();
+$('undo').onclick=()=>go(-1);
+$('redo').onclick=()=>go(1);
+$('pin').onclick=()=>{cur.pin=!cur.pin;$('pin').textContent=cur.pin?'Lepas sematan':'Sematkan';touch(1)};
+$('share').onclick=async()=>{
+  const t=ttl(cur),x=t+'\n\n'+(cur.kind==='list'?cur.items.map(i=>(i.x?'[x] ':'[ ] ')+i.t).join('\n'):cur.body);
+  try{if(navigator.share)await navigator.share({title:t,text:x});else{await navigator.clipboard.writeText(x);alert('Catatan disalin.')}}catch(e){}
 };
+$('del').onclick=()=>{cur.del=Date.now();save();$('editor').close()};
 $('done').onclick=()=>$('editor').close();
 $('editor').onclose=()=>{
-  notes=notes.filter(n=>n.title.trim()||n.body.trim());save();render();
+  clearTimeout(timer);
+  notes=notes.filter(n=>n.del||n.title.trim()||n.body.trim()||n.items.some(i=>i.t.trim()));save();render();
 };
+$('purge').onclick=()=>{if(confirm('Kosongkan sampah? Ini tidak bisa dibalikin.')){notes=notes.filter(n=>!n.del);save();render()}};
 $('q').oninput=render;
+$('sort').onchange=e=>{set.sort=e.target.value;save();render()};
+
+// Folder
+function flist(){
+  $('fl').replaceChildren(...folders.map(f=>{
+    const d=document.createElement('div');d.className='it';const s=el('span',f);s.style.flex=1;
+    const b=el('button','Hapus');
+    b.onclick=()=>{folders=folders.filter(x=>x!==f);notes.forEach(n=>{if(n.folder===f)n.folder=''});if(view==='f:'+f)view='all';save();flist();render()};
+    d.append(s,b);return d;
+  }));
+}
+$('fbtn').onclick=()=>{flist();$('fd').showModal()};
+$('fadd').onclick=()=>{const v=$('fname').value.trim().slice(0,30);if(v&&!folders.includes(v)){folders.push(v);save();flist();render()}$('fname').value=''};
+$('fclose').onclick=()=>$('fd').close();
+
+// Pengaturan
 $('view').onclick=()=>{set.rows=!set.rows;apply();save()};
 $('gear').onclick=()=>$('settings').showModal();
 $('close').onclick=()=>$('settings').close();
 $('theme').onchange=$('font').onchange=$('size').oninput=e=>{set[e.target.id]=e.target.value;apply();save()};
 keys.forEach((k,i)=>$(k).oninput=e=>{set.custom[i]=e.target.value;apply();save()});
-
 $('export').onclick=()=>{
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,notes,folders},null,2)],{type:'application/json'}));
   a.download='catatan-'+new Date().toISOString().slice(0,10)+'.json';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -153,23 +258,24 @@ $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    const data=JSON.parse(await f.text());
-    if(!Array.isArray(data))throw 0;
-    const map=new Map(notes.map(n=>[n.id,n]));
-    let count=0;
-    for(const d of data){
-      if(!d||typeof d.title!=='string'||typeof d.body!=='string')continue;
-      const n={id:String(d.id||Math.random()),title:d.title,body:d.body,pin:!!d.pin,time:Number(d.time)||Date.now()};
+    const data=JSON.parse(await f.text()),ns=Array.isArray(data)?data:data.notes;
+    if(!Array.isArray(ns))throw 0;
+    const map=new Map(notes.map(n=>[n.id,n]));let count=0;
+    for(const d of ns){
+      if(!d||typeof d!=='object')continue;
+      const n=norm(d);
+      if(!n.title&&!n.body&&!n.items.length)continue;
       const old=map.get(n.id);
       if(!old||n.time>old.time){map.set(n.id,n);count++}
     }
-    notes=[...map.values()];save();render();alert(count+' catatan diimport.');
+    notes=[...map.values()];
+    for(const x of [...arr(data.folders),...notes.map(n=>n.folder)].map(String))if(x&&!folders.includes(x))folders.push(x);
+    save();render();alert(count+' catatan diimport.');
   }catch(err){alert('File tidak bisa dibaca. Pilih file .json hasil Export.')}
   e.target.value='';
 };
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-
 apply();render();
 if(broken)alert('Data tersimpan tidak bisa dibaca, jadi penyimpanan otomatis dimatikan agar data lama tidak tertimpa.');
 </script>
