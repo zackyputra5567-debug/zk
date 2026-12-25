@@ -75,6 +75,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .s-android input[type=search]{height:56px;border:0;border-radius:28px;background:color-mix(in srgb,var(--text) 8%,var(--card));padding:0 20px}
 .s-android .chip{border-radius:10px}
 .s-android #add{border:0;border-radius:16px;background:color-mix(in srgb,var(--accent) 20%,var(--card));color:var(--text);box-shadow:0 3px 8px #0003}
+.sw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.dot{width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
+.dot.txt{width:auto;border-radius:18px;padding:0 12px}
+.dot.on{outline:3px solid var(--text);outline-offset:2px}
+.sw input[type=color]{width:44px;height:36px}
 </style>
 </head>
 <body>
@@ -107,13 +112,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <dialog id="settings">
   <h2>Pengaturan</h2>
   <label>Gaya tampilan<select id="style"><option value="default">Default</option><option value="iphone">iPhone</option><option value="android">Android</option></select></label>
-  <label>Tema<select id="theme"><option value="light">Terang</option><option value="dark">Gelap</option><option value="sepia">Sepia</option><option value="custom">Warna sendiri</option></select></label>
+  <label>Tema<select id="theme"><option value="light">Terang</option><option value="dark">Gelap</option><option value="sepia">Sepia</option><option value="custom" id="oc">Warna sendiri</option></select></label>
   <div class="colors" id="colors">
     <label>Latar<input type="color" id="bg"></label>
     <label>Kartu<input type="color" id="card"></label>
     <label>Teks<input type="color" id="text"></label>
     <label>Aksen<input type="color" id="accent"></label>
   </div>
+  <div id="accw" style="margin-top:12px"><div>Warna aksen</div><div class="sw" id="sw"></div></div>
   <label>Jenis huruf<select id="font"><option value="system-ui,sans-serif">Sans-serif</option><option value="Georgia,serif">Serif</option><option value="ui-monospace,monospace">Monospace</option></select></label>
   <label>Ukuran teks<input type="range" id="size" min="13" max="24"></label>
   <div class="bar"><button id="export">Export catatan</button><button id="import">Import catatan</button><button id="close" class="primary end">Tutup</button></div>
@@ -134,7 +140,8 @@ const raw=load('notes',[]);
 if(!Array.isArray(raw))broken=true;
 let notes=arr(raw).filter(n=>n&&typeof n==='object').map(norm).filter(n=>!n.del||Date.now()-n.del<2592e6);
 let folders=arr(load('folders',[])).map(String);
-const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new',style:'default'},load('settings',{}));
+const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new',style:'default',accent:''},load('settings',{}));
+if(!/^#[0-9a-f]{6}$/i.test(set.accent))set.accent='';
 if(!['default','iphone','android'].includes(set.style))set.style='default';
 let view='all',cur=null,hist=[],hi=-1,timer;
 
@@ -143,16 +150,28 @@ function save(){
   try{localStorage.setItem('notes',JSON.stringify(notes));localStorage.setItem('folders',JSON.stringify(folders));localStorage.setItem('settings',JSON.stringify(set))}
   catch(e){alert('Gagal menyimpan. Penyimpanan penuh atau diblokir. Export catatanmu sekarang.')}
 }
+const presets=[['Hijau','#1F7A5C'],['Biru','#2F6FDE'],['Ungu','#7B4FD6'],['Merah muda','#D63F7A'],['Oranye','#C2570C']];
+function sw(){
+  const mk=(n,c)=>{const b=document.createElement('button');b.dataset.c=c;b.className='dot';b.setAttribute('aria-label','Aksen '+n);
+    if(c)b.style.background=c;else{b.textContent='Bawaan';b.classList.add('txt')}
+    b.onclick=()=>{set.accent=c;apply();save()};return b};
+  const p=document.createElement('input');p.type='color';p.setAttribute('aria-label','Warna aksen bebas');p.value=set.accent||'#1f7a5c';
+  p.oninput=()=>{set.accent=p.value.toUpperCase();apply();save()};
+  $('sw').replaceChildren(mk('Bawaan',''),...presets.map(([n,c])=>mk(n,c)),p);
+}
 function apply(){
-  const c=set.theme==='custom'?set.custom:((pal[set.style]||{})[set.theme])||themes[set.theme]||themes.light;
+  const th=set.style!=='default'&&set.theme==='custom'?'light':set.theme;
+  let c=th==='custom'?set.custom:((pal[set.style]||{})[th])||themes[th]||themes.light;
+  if(th!=='custom'&&set.accent){c=[...c];c[3]=set.accent}
   const s=document.documentElement.style;
   keys.forEach((k,i)=>{s.setProperty('--'+k,c[i]);$(k).value=set.custom[i]});
   const n=parseInt(c[3].slice(1),16);
   s.setProperty('--on',(n>>16)*.299+(n>>8&255)*.587+(n&255)*.114>150?'#000':'#fff');
   s.setProperty('--font',set.font);s.setProperty('--size',set.size+'px');
   document.querySelector('[name=theme-color]').content=c[0];
-  $('theme').value=set.theme;$('font').value=set.font;$('size').value=set.size;$('sort').value=set.sort;
-  $('colors').style.display=set.theme==='custom'?'grid':'none';
+  $('theme').value=th;$('oc').hidden=$('oc').disabled=set.style!=='default';$('accw').hidden=th==='custom';
+  document.querySelectorAll('.dot').forEach(b=>b.classList.toggle('on',(b.dataset.c||'')===set.accent));$('font').value=set.font;$('size').value=set.size;$('sort').value=set.sort;
+  $('colors').style.display=th==='custom'?'grid':'none';
   $('list').className=set.rows?'rows':'';
   $('view').textContent=set.rows?'Grid':'List';
   document.documentElement.className='s-'+set.style;$('style').value=set.style;
@@ -307,7 +326,7 @@ $('file').onchange=async e=>{
 };
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-apply();render();
+sw();apply();render();
 if(broken)alert('Data tersimpan tidak bisa dibaca, jadi penyimpanan otomatis dimatikan agar data lama tidak tertimpa.');
 </script>
 </body>
