@@ -66,6 +66,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .s-iphone .grp .note:first-child{border-top:0}
 .s-iphone .note p{-webkit-line-clamp:1}
 .s-iphone #add{width:56px;height:56px;padding:0;font-size:1.8em;line-height:1}
+.note small:empty{display:none}
+.s-android #list{display:block;column-count:2;column-gap:10px}
+.s-android #list.rows{column-count:1}
+.s-android .note{break-inside:avoid;margin-bottom:10px;border:0;border-radius:20px;background:var(--card);padding:16px}
+.s-android .note.pin{background:color-mix(in srgb,var(--accent) 18%,var(--card));border-top:0}
+.s-android .note p{-webkit-line-clamp:4}
+.s-android input[type=search]{height:56px;border:0;border-radius:28px;background:color-mix(in srgb,var(--text) 8%,var(--card));padding:0 20px}
+.s-android .chip{border-radius:10px}
+.s-android #add{border:0;border-radius:16px;background:color-mix(in srgb,var(--accent) 20%,var(--card));color:var(--text);box-shadow:0 3px 8px #0003}
 </style>
 </head>
 <body>
@@ -97,7 +106,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
 <dialog id="settings">
   <h2>Pengaturan</h2>
-  <label>Gaya tampilan<select id="style"><option value="default">Default</option><option value="iphone">iPhone</option></select></label>
+  <label>Gaya tampilan<select id="style"><option value="default">Default</option><option value="iphone">iPhone</option><option value="android">Android</option></select></label>
   <label>Tema<select id="theme"><option value="light">Terang</option><option value="dark">Gelap</option><option value="sepia">Sepia</option><option value="custom">Warna sendiri</option></select></label>
   <div class="colors" id="colors">
     <label>Latar<input type="color" id="bg"></label>
@@ -115,6 +124,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 const $=id=>document.getElementById(id);
 const themes={light:['#f3f5f7','#ffffff','#17202a','#1f6f5c'],dark:['#14181d','#212830','#e8edf2','#6fd0b4'],sepia:['#efe3c8','#f8efda','#48382a','#8a4f1d']};
 const ios={light:['#F2F2F7','#FFFFFF','#1C1C1E','#9A5B00'],dark:['#000000','#1C1C1E','#F2F2F7','#FFB454']};
+const pal={iphone:ios,android:{light:['#FFF8F0','#F6ECDD','#1F1B16','#7A4A00'],dark:['#17130E','#2A2118','#EDE1D5','#FFB866']}};
 const keys=['bg','card','text','accent'];
 let broken=false;
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){broken=true;return d}};
@@ -125,7 +135,7 @@ if(!Array.isArray(raw))broken=true;
 let notes=arr(raw).filter(n=>n&&typeof n==='object').map(norm).filter(n=>!n.del||Date.now()-n.del<2592e6);
 let folders=arr(load('folders',[])).map(String);
 const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new',style:'default'},load('settings',{}));
-if(!['default','iphone'].includes(set.style))set.style='default';
+if(!['default','iphone','android'].includes(set.style))set.style='default';
 let view='all',cur=null,hist=[],hi=-1,timer;
 
 function save(){
@@ -134,7 +144,7 @@ function save(){
   catch(e){alert('Gagal menyimpan. Penyimpanan penuh atau diblokir. Export catatanmu sekarang.')}
 }
 function apply(){
-  const c=set.theme==='custom'?set.custom:(set.style==='iphone'&&ios[set.theme])||themes[set.theme]||themes.light;
+  const c=set.theme==='custom'?set.custom:((pal[set.style]||{})[set.theme])||themes[set.theme]||themes.light;
   const s=document.documentElement.style;
   keys.forEach((k,i)=>{s.setProperty('--'+k,c[i]);$(k).value=set.custom[i]});
   const n=parseInt(c[3].slice(1),16);
@@ -158,7 +168,7 @@ function when(t){
 function card(n,tr){
   const b=document.createElement(tr?'div':'button');b.className='note'+(n.pin&&!tr?' pin':'');
   const h=document.createElement('div');h.className='nh';h.append(el('b',ttl(n)),el('span',when(tr?n.del:n.time)));
-  b.append(h,el('p',prev(n)),el('small',[n.pin&&!tr?'Disematkan':'',n.folder].filter(Boolean).join(' · ')));
+  b.append(h,el('p',prev(n)),el('small',[n.pin&&!tr&&set.style!=='iphone'?'Disematkan':'',n.folder].filter(Boolean).join(' · ')));
   if(tr){
     const a=document.createElement('div');a.className='acts';
     const r=el('button','Pulihkan'),d=el('button','Hapus permanen');
