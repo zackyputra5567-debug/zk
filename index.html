@@ -29,7 +29,7 @@ input[type=search],select{width:100%;background:var(--card);border:1px solid col
 .note{display:block;text-align:left;width:100%;padding:12px 14px;overflow:hidden;overflow-wrap:anywhere}
 .note.pin{border-top:4px solid var(--accent)}
 .nh{display:flex;gap:8px;justify-content:space-between}
-.nh span{font-size:.75em;opacity:.65;flex:none;padding-top:3px}
+.nh>span{font-size:.75em;opacity:.65;flex:none;padding-top:3px}
 .note p{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;opacity:.8;font-size:.9em}
 .rows .note p{-webkit-line-clamp:2}
 .note small{display:block;margin-top:6px;opacity:.65;font-size:.75em}
@@ -109,7 +109,7 @@ dialog#drawer{margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(300px,
 #drawer h2{padding:0 14px 14px}
 #dl{display:flex;flex-direction:column;gap:2px;flex:1}
 .mi{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;text-align:left;border:0;border-radius:24px;background:none;padding:10px 14px;flex:none}
-.mi span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mi>span:not(.bg):not(.rw){flex:1;min-width:0;overflow-wrap:anywhere}
 .mi small{opacity:.6}
 .mi.on{background:color-mix(in srgb,var(--accent) 18%,transparent);font-weight:600}
 .dh{padding:16px 14px 6px;font-size:.75em;font-weight:600;opacity:.6}
@@ -152,6 +152,31 @@ dialog[open]::backdrop{animation:fade .22s}
 .mi .bg svg{width:18px;height:18px}
 #drawer[open]{overflow-y:auto}
 #drawer .foot,#drawer .seg,#drawer .dh{flex:none}
+.eh h2{margin-right:auto}
+#settings .eh .ib:first-child{margin-right:0}
+#sw{gap:8px}
+.sw input[type=color]{width:36px;height:36px;padding:0;border-radius:50%;overflow:hidden;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.sw input[type=color]::-webkit-color-swatch{border-radius:50%;border:2px dashed var(--text)}
+.dot{width:32px;height:32px}
+.sw input[type=color]{width:32px;height:32px}
+.dot.txt{width:auto}
+.pi{display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--accent)}
+.pi svg{width:14px;height:14px;stroke-width:2.4}
+.nh>span{opacity:1;color:color-mix(in srgb,var(--text) 65%,transparent)}
+.s-default .note.pin{box-shadow:none}
+.s-iphone .note{touch-action:pan-y;transition:transform .2s,background-color .15s;user-select:none}
+.s-iphone .note[data-sw=pin]{background:color-mix(in srgb,#E6A100 35%,var(--card))}
+.s-iphone .note[data-sw=del]{background:color-mix(in srgb,#E5484D 40%,var(--card))}
+.s-iphone #editor[open],.s-iphone #settings[open]{animation:in .25s ease-out}
+@keyframes in{from{transform:translateX(100%)}}
+.s-android .note,.s-android .mi,.s-android .ib,.s-android .row{position:relative;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.rw{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;margin:0!important}
+.rw span{position:absolute;border-radius:50%;background:var(--text);margin:0}
+.note .rw span{display:block;opacity:0}
+.s-android .note.sel{box-shadow:inset 0 0 0 3px var(--accent)}
+#selbar{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+#selcount{margin-right:auto;padding-left:8px}
 </style>
 </head>
 <body>
@@ -185,8 +210,8 @@ dialog[open]::backdrop{animation:fade .22s}
 
 <dialog id="settings">
   <div class="eh"><button id="close" class="ib" aria-label="Kembali" title="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Pengaturan</h2></div>
-  <label>Gaya tampilan<select id="style"><option value="default">Default</option><option value="iphone">iPhone</option><option value="android">Android</option></select></label>
-  <label>Tema<select id="theme"><option value="light">Terang</option><option value="dark">Gelap</option><option value="sepia">Sepia</option><option value="custom" id="oc">Warna sendiri</option></select></label>
+  <div style="margin-top:14px">Gaya tampilan<div class="seg" id="style"></div></div>
+  <div style="margin-top:14px">Tema<div class="seg" id="theme"></div></div>
   <div class="colors" id="colors">
     <label>Latar<input type="color" id="bg"></label>
     <label>Kartu<input type="color" id="card"></label>
@@ -194,12 +219,13 @@ dialog[open]::backdrop{animation:fade .22s}
     <label>Aksen<input type="color" id="accent"></label>
   </div>
   <div id="accw" style="margin-top:12px"><div>Warna aksen</div><div class="sw" id="sw"></div></div>
-  <label>Jenis huruf<select id="font"><option value="system-ui,sans-serif">Sans-serif</option><option value="Georgia,serif">Serif</option><option value="ui-monospace,monospace">Monospace</option></select></label>
+  <div style="margin-top:14px">Jenis huruf<div class="seg" id="font"></div></div>
   <div style="margin-top:12px">Ukuran teks<div class="seg" id="size"></div></div>
   <div style="margin-top:20px"><button id="export" class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export catatan</button><button id="import" class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Import catatan</button></div>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </dialog>
 
+<div id="selbar" hidden><button id="selx" class="ib" aria-label="Batal pilih"></button><b id="selcount"></b><button id="selpin" class="ib" aria-label="Sematkan"></button><button id="seldel" class="ib" aria-label="Hapus"></button></div>
 <dialog id="drawer" aria-label="Menu"><div id="dl"></div></dialog>
 <dialog id="ss" aria-label="Urutkan"><h2>Urutkan</h2><div id="sl"></div></dialog>
 
@@ -242,6 +268,7 @@ function sw(){
   $('sw').replaceChildren(mk('Bawaan',''),...presets.map(([n,c])=>mk(n,c)),p);
 }
 function seg(id,opts,val,fn){$(id).replaceChildren(...opts.map(([t,v])=>{const b=el('button',t);b.type='button';b.className=v===val?'on':'';b.setAttribute('aria-pressed',v===val);b.onclick=()=>fn(v);return b}))}
+const pick=k=>v=>{set[k]=v;apply();save();render()};
 function apply(){
   const th=set.theme;
   let c=th==='custom'?set.custom:((pal[set.style]||{})[th])||themes[th]||themes.light;
@@ -252,12 +279,12 @@ function apply(){
   s.setProperty('--on',(n>>16)*.299+(n>>8&255)*.587+(n&255)*.114>150?'#000':'#fff');
   s.setProperty('--font',set.font);s.setProperty('--size',set.size+'px');
   document.querySelector('[name=theme-color]').content=c[0];
-  $('theme').value=th;$('accw').hidden=th==='custom';
-  document.querySelectorAll('.dot').forEach(b=>b.classList.toggle('on',(b.dataset.c||'')===set.accent));$('font').value=set.font;seg('size',[['Kecil',14],['Sedang',16],['Besar',18]],set.size,v=>{set.size=v;apply();save();render()});$('sort').value=set.sort;
+  seg('style',[['Default','default'],['iPhone','iphone'],['Android','android']],set.style,pick('style'));seg('theme',[['Terang','light'],['Gelap','dark'],['Sepia','sepia'],['Sendiri','custom']],th,pick('theme'));$('accw').hidden=th==='custom';
+  document.querySelectorAll('.dot').forEach(b=>b.classList.toggle('on',(b.dataset.c||'')===set.accent));seg('font',[['Sans','system-ui,sans-serif'],['Serif','Georgia,serif'],['Mono','ui-monospace,monospace']],set.font,pick('font'));seg('size',[['Kecil',14],['Sedang',16],['Besar',18]],set.size,v=>{set.size=v;apply();save();render()});$('sort').value=set.sort;
   $('colors').style.display=th==='custom'?'grid':'none';
   $('list').className=set.rows?'rows':'';
   setIcon('view',set.rows?'grid':'rows',set.rows?'Tampilan grid':'Tampilan list');
-  document.documentElement.className='s-'+set.style;$('style').value=set.style;
+  document.documentElement.className='s-'+set.style;
 }
 function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 const ttl=n=>n.title.trim()||(n.kind==='list'?(n.items[0]||{}).t:n.body.split('\n')[0])||'Tanpa judul';
@@ -269,16 +296,53 @@ function when(t){
 function card(n,tr){
   const b=document.createElement(tr?'div':'button');b.className='note'+(n.pin&&!tr?' pin':'');
   const h=document.createElement('div');h.className='nh';h.append(el('b',ttl(n)),el('span',when(tr?n.del:n.time)));
-  b.append(h,el('p',prev(n)),el('small',[n.pin&&!tr&&set.style!=='iphone'?'Disematkan':'',n.folder].filter(Boolean).join(' · ')));
+  if(n.pin&&!tr&&set.style==='default'){const i=document.createElement('i');i.className='pi';i.innerHTML=ico('pin');i.setAttribute('aria-label','Disematkan');h.lastChild.prepend(i)}
+  b.append(h,el('p',prev(n)),el('small',[n.pin&&!tr&&set.style==='android'?'Disematkan':'',n.folder].filter(Boolean).join(' · ')));
   if(tr){
     const a=document.createElement('div');a.className='acts';
     const r=ibtn('restore','Pulihkan'),d=ibtn('trash','Hapus permanen');
     r.onclick=()=>{n.del=0;save();render()};
     d.onclick=()=>{if(confirm('Hapus permanen? Ini tidak bisa dibalikin.')){notes=notes.filter(x=>x!==n);save();render()}};
     a.append(r,d);b.append(a);
-  }else b.onclick=()=>open(n);
+  }else gesture(b,n);
   return b;
 }
+// iPhone: geser. Android: tekan lama untuk pilih.
+const sel=new Set();
+function gesture(b,n){
+  b.dataset.id=n.id;if(sel.has(n.id))b.classList.add('sel');
+  let x=0,y=0,dx=0,timer,skip=false,side=false;
+  b.onpointerdown=e=>{skip=false;side=false;dx=0;x=e.clientX;y=e.clientY;
+    if(set.style==='android')timer=setTimeout(()=>{skip=true;sel.add(n.id);if(navigator.vibrate)navigator.vibrate(20);render()},450)};
+  b.onpointermove=e=>{
+    const mx=e.clientX-x,my=e.clientY-y;if(Math.hypot(mx,my)>10)clearTimeout(timer);
+    if(set.style!=='iphone'||!e.buttons&&e.pointerType==='mouse')return;
+    if(!side&&Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.5){side=true;b.setPointerCapture(e.pointerId)}
+    if(side){skip=true;dx=Math.max(-120,Math.min(120,mx));b.style.transform='translateX('+dx+'px)';b.dataset.sw=Math.abs(dx)<80?'':dx>0?'pin':'del'}
+  };
+  const reset=()=>{clearTimeout(timer);b.style.transform='';delete b.dataset.sw};
+  b.onpointerup=()=>{const d=side?dx:0;reset();side=false;
+    if(d>=80){n.pin=!n.pin;save();render()}else if(d<=-80){n.del=Date.now();save();render()}};
+  b.onpointercancel=()=>{reset();side=false};
+  b.oncontextmenu=e=>{if(set.style==='android')e.preventDefault()};
+  b.onclick=()=>{
+    if(skip){skip=false;return}
+    if(sel.size){sel.has(n.id)?sel.delete(n.id):sel.add(n.id);render()}else open(n);
+  };
+}
+function selbar(){
+  const ids=new Set([...$('list').querySelectorAll('[data-id]')].map(e=>e.dataset.id));
+  for(const i of sel)if(set.style!=='android'||!ids.has(i))sel.delete(i);
+  $('selbar').hidden=!sel.size;$('selcount').textContent=sel.size+' dipilih';
+}
+const picked=()=>notes.filter(n=>sel.has(n.id));
+document.addEventListener('pointerdown',e=>{
+  if(set.style!=='android')return;
+  const t=e.target.closest('.note,.mi,.ib,.row');if(!t)return;
+  const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,w=document.createElement('span'),o=document.createElement('span');
+  w.className='rw';o.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+  w.append(o);t.append(w);o.animate([{transform:'scale(0)',opacity:.22},{transform:'scale(1)',opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>w.remove();
+});
 function chips(){
   const mk=(t,v)=>{const b=el('button',t);b.className='chip'+(view===v?' on':'');b.onclick=()=>{view=v;render()};return b};
   $('big').textContent={trash:'Baru dihapus',pin:'Disematkan',check:'Checklist'}[view]||'Znote';
@@ -296,7 +360,7 @@ function render(){
   }else $('list').replaceChildren(...l.map(n=>card(n,tr)));
   $('empty').textContent=l.length?'':q?'Tidak ada yang cocok.':tr?'Sampah kosong. Catatan terhapus disimpan di sini 30 hari.':view==='pin'?'Belum ada catatan yang disematkan.':view==='check'?'Belum ada checklist.':'Belum ada catatan. Ketuk tombol +.';
   $('add').hidden=tr;$('purge').hidden=!(tr&&l.length);
-  chips();
+  chips();selbar();
 }
 
 // Editor
@@ -377,6 +441,11 @@ $('fadd').onclick=()=>{const v=$('fname').value.trim().slice(0,30);if(v&&!folder
 $('fname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('fadd').click()}};
 $('fclose').onclick=()=>$('fd').close();
 
+setIcon('selx','x','Batal pilih');setIcon('selpin','pin','Sematkan');setIcon('seldel','trash','Hapus');
+$('selx').onclick=()=>{sel.clear();render()};
+$('selpin').onclick=()=>{const l=picked(),v=!l.every(n=>n.pin);l.forEach(n=>n.pin=v);sel.clear();save();render()};
+$('seldel').onclick=()=>{picked().forEach(n=>n.del=Date.now());sel.clear();save();render()};
+
 // Menu samping dan urutkan
 function item(ic,t,on,fn,n,c){const b=document.createElement('button');b.className='mi'+(on?' on':'');b.innerHTML='<span class="bg" style="flex:none'+(c?';--c:'+c:'')+'">'+ico(ic)+'</span>';b.append(el('span',t));if(n!==undefined)b.append(el('small',n));b.onclick=fn;return b}
 function box(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d}
@@ -410,7 +479,6 @@ for(const d of [$('drawer'),$('ss')])d.onclick=e=>{const r=d.getBoundingClientRe
 $('view').onclick=()=>{set.rows=!set.rows;apply();save()};
 $('gear').onclick=()=>$('settings').showModal();
 $('close').onclick=()=>$('settings').close();
-$('theme').onchange=$('font').onchange=$('style').onchange=e=>{set[e.target.id]=e.target.value;apply();save();render()};
 keys.forEach((k,i)=>$(k).oninput=e=>{set.custom[i]=e.target.value;apply();save()});
 $('export').onclick=()=>{
   const a=document.createElement('a');
