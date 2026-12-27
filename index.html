@@ -197,6 +197,9 @@ html.wp #big,html.wp .sec,html.wp #empty{text-shadow:0 0 8px var(--bg)}
 .walls{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .walls button{width:48px;height:64px;padding:0;border-radius:12px;display:grid;place-items:center;background-size:cover;background-position:center;font-size:.75em}
 .walls button.on{outline:3px solid var(--accent);outline-offset:2px}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+header{width:100%;flex:none}
+main{width:100%;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:12px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
