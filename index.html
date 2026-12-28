@@ -51,7 +51,7 @@ dialog::backdrop{background:#0008}
 .bar select{width:auto;flex:1}
 .bar .end{margin-left:auto}
 label{display:block;margin-top:12px}
-.colors{display:none;grid-template-columns:1fr 1fr;gap:0 12px}
+.colors{display:none;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
 input[type=color]{display:block;width:100%;height:40px;border:0;background:none}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .s-iphone h1{font-size:2.1em;letter-spacing:-.5px}
@@ -75,7 +75,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .s-android input[type=search]{height:56px;border:0;border-radius:28px;background:color-mix(in srgb,var(--text) 8%,var(--card));padding:0 20px}
 .s-android .chip{border-radius:10px}
 .s-android #add{border:0;border-radius:16px;background:color-mix(in srgb,var(--accent) 20%,var(--card));color:var(--text);box-shadow:0 3px 8px #0003}
-.sw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.sw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .dot{width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
 .dot.txt{width:auto;border-radius:18px;padding:0 12px}
 .dot.on{outline:3px solid var(--text);outline-offset:2px}
@@ -117,8 +117,9 @@ dialog#drawer{margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(300px,
 .s-iphone .mi{border-radius:10px}
 .s-android .mi{border-radius:28px;min-height:52px}
 dialog#ss{margin:auto auto 0;width:min(640px,100vw);max-width:100vw;border-radius:24px 24px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-dialog#editor,dialog#settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:calc(8px + env(safe-area-inset-top)) 16px calc(8px + env(safe-area-inset-bottom))}
+dialog#editor,dialog#settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:calc(8px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 #editor[open]{display:flex;flex-direction:column}
+#settings[open]{overflow-y:auto;overscroll-behavior:contain}
 .eh{display:flex;align-items:center;gap:4px;margin:0 -8px 4px}
 .eh .ib:first-child{margin-right:auto}
 .eh h2{margin-right:auto;padding-left:6px}
@@ -127,13 +128,13 @@ dialog#editor,dialog#settings{width:100vw;max-width:100vw;height:100dvh;max-heig
 #editor #fsel{width:auto;align-self:flex-start;border:0;border-radius:20px;padding:6px 12px;margin-bottom:8px;flex:none}
 #editor #body{flex:1;min-height:0;height:auto;background:none;padding:6px 0;resize:none;outline:0}
 #editor #items{flex:1;min-height:0;max-height:none;background:none;padding:0}
-.row{display:flex;align-items:center;gap:14px;width:100%;margin-top:8px;border:0;border-radius:14px;padding:14px;text-align:left}
+.row{display:flex;align-items:center;gap:10px;width:100%;margin-top:0;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:14px;padding:12px 14px;text-align:left;justify-content:center;font-weight:500}
 .ib.primary{background:var(--accent);color:var(--on)}
 .fr{display:flex;gap:8px;align-items:center;margin-top:6px}
 .fr #fname{flex:1;min-width:0;border:1px solid color-mix(in srgb,var(--text) 20%,transparent)}
-.seg{display:flex;gap:4px;margin-top:6px;padding:4px;border-radius:24px;background:color-mix(in srgb,var(--text) 8%,transparent)}
-.seg button{flex:1;border:0;border-radius:20px;background:none;padding:6px}
-.seg button.on{background:var(--accent);color:var(--on)}
+.seg{display:flex;gap:4px;margin-top:8px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.seg button{flex:1;border:0;border-radius:12px;background:none;padding:7px 8px;min-height:36px;font-size:.9em}
+.seg button.on{background:var(--accent);color:var(--on);font-weight:600;box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 35%,transparent)}
 #drawer[open]{animation:slide .22s ease-out}
 #ss[open]{animation:up .2s ease-out}
 dialog[open]::backdrop{animation:fade .22s}
@@ -153,7 +154,14 @@ dialog[open]::backdrop{animation:fade .22s}
 #drawer[open]{overflow-y:auto}
 #drawer .foot,#drawer .seg,#drawer .dh{flex:none}
 .eh h2{margin-right:auto}
+#settings .eh{position:sticky;top:-8px;z-index:2;background:var(--bg);padding:8px 0;margin:0 0 8px}
 #settings .eh .ib:first-child{margin-right:0}
+.sbox{background:color-mix(in srgb,var(--card) 85%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.sbox-t{font-size:.72em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin-bottom:2px}
+.sitem{margin-top:12px}
+.sitem:first-child{margin-top:0}
+.sitem>span{display:block;font-size:.92em;font-weight:500;opacity:.9}
+.sdata{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #sw{gap:8px}
 .sw input[type=color]{width:36px;height:36px;padding:0;border-radius:50%;overflow:hidden;flex:none}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
@@ -205,7 +213,7 @@ main{width:100%;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
 .walls i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#0009;color:#fff}
 .walls i svg{width:16px;height:16px}
 /* Android: bentuk lebih kotak */
-html.s-android .note,html.s-android .hero,html.s-android .stats div,html.s-android .mi,html.s-android .row{border-radius:8px}
+html.s-android .note,html.s-android .hero,html.s-android .stats div,html.s-android .mi,html.s-android .row,html.s-android .sbox{border-radius:10px}
 html.s-android .chip,html.s-android .seg button,html.s-android .walls button,html.s-android .mi .bg{border-radius:6px}
 html.s-android .seg,html.s-android #q,html.s-android #add{border-radius:10px}
 html.s-android dialog#drawer{border-radius:0}
@@ -214,7 +222,7 @@ html.s-android dialog#ss{border-radius:12px 12px 0 0}
 html.lg{--glass:linear-gradient(135deg,color-mix(in srgb,#fff 14%,transparent),transparent 45%,color-mix(in srgb,#fff 5%,transparent));--edge:inset 0 1px 0 #ffffff55,inset 0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent)}
 html.lg .grp,html.lg.wp .grp{background:var(--glass),color-mix(in srgb,var(--card) 76%,transparent);box-shadow:var(--edge);border-radius:20px}
 html.lg .grp .note:not([data-sw]){background:none}
-html.lg #q,html.lg .chip:not(.on),html.lg.wp .chip:not(.on),html.lg #drawer .hero,html.lg #drawer .stats div,html.lg #drawer .seg{border:0;background:var(--glass),color-mix(in srgb,var(--card) 62%,transparent);box-shadow:var(--edge)}
+html.lg #q,html.lg .chip:not(.on),html.lg.wp .chip:not(.on),html.lg #drawer .hero,html.lg #drawer .stats div,html.lg #drawer .seg,html.lg .sbox{border:0;background:var(--glass),color-mix(in srgb,var(--card) 62%,transparent);box-shadow:var(--edge)}
 html.lg #q{border-radius:28px}
 html.lg #add{background:var(--glass),color-mix(in srgb,var(--accent) 85%,transparent);box-shadow:var(--edge),0 4px 16px #0004}
 html.lg dialog#drawer{background:var(--glass),color-mix(in srgb,var(--bg) 92%,transparent);box-shadow:var(--edge)}
@@ -255,23 +263,38 @@ html.lg.kaca #drawer::backdrop{background:#0005}
 
 <dialog id="settings">
   <div class="eh"><button id="close" class="ib" aria-label="Kembali" title="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Pengaturan</h2></div>
-  <div style="margin-top:14px">Gaya tampilan<div class="seg" id="style"></div></div>
-  <div style="margin-top:14px">Tema<div class="seg" id="theme"></div></div>
-  <div class="colors" id="colors">
-    <label>Latar<input type="color" id="bg"></label>
-    <label>Kartu<input type="color" id="card"></label>
-    <label>Teks<input type="color" id="text"></label>
-    <label>Aksen<input type="color" id="accent"></label>
-  </div>
-  <div id="accw" style="margin-top:12px"><div>Warna aksen</div><div class="sw" id="sw"></div></div>
-  <div style="margin-top:14px">Jenis huruf<div class="seg" id="font"></div></div>
-  <div style="margin-top:12px">Ukuran teks<div class="seg" id="size"></div></div>
-  <div style="margin-top:14px" id="glassw" hidden>Liquid glass<div class="seg" id="glass"></div></div>
-  <div style="margin-top:14px">Wallpaper<div class="walls" id="walls"></div></div>
-  <div style="margin-top:14px" id="dimw">Redup wallpaper<div class="seg" id="dim"></div></div>
-  <input type="file" id="wfile" accept="image/*" hidden>
-  <div style="margin-top:20px"><button id="export" class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export catatan</button><button id="import" class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Import catatan</button></div>
-  <input type="file" id="file" accept=".json,application/json" hidden>
+  <section class="sbox">
+    <div class="sbox-t">Gaya &amp; Warna</div>
+    <div class="sitem"><span>Gaya tampilan</span><div class="seg" id="style"></div></div>
+    <div class="sitem"><span>Tema</span><div class="seg" id="theme"></div></div>
+    <div class="colors" id="colors">
+      <label>Latar<input type="color" id="bg"></label>
+      <label>Kartu<input type="color" id="card"></label>
+      <label>Teks<input type="color" id="text"></label>
+      <label>Aksen<input type="color" id="accent"></label>
+    </div>
+    <div class="sitem" id="accw"><span>Warna aksen</span><div class="sw" id="sw"></div></div>
+    <div class="sitem" id="glassw" hidden><span>Liquid glass</span><div class="seg" id="glass"></div></div>
+  </section>
+  <section class="sbox">
+    <div class="sbox-t">Tipografi</div>
+    <div class="sitem"><span>Jenis huruf</span><div class="seg" id="font"></div></div>
+    <div class="sitem"><span>Ukuran teks</span><div class="seg" id="size"></div></div>
+  </section>
+  <section class="sbox">
+    <div class="sbox-t">Latar</div>
+    <div class="sitem"><span>Wallpaper</span><div class="walls" id="walls"></div></div>
+    <div class="sitem" id="dimw"><span>Redup wallpaper</span><div class="seg" id="dim"></div></div>
+    <input type="file" id="wfile" accept="image/*" hidden>
+  </section>
+  <section class="sbox">
+    <div class="sbox-t">Cadangan Data</div>
+    <div class="sitem sdata">
+      <button id="export" class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export</button>
+      <button id="import" class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Import</button>
+    </div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </section>
 </dialog>
 
 <div id="selbar" hidden><button id="selx" class="ib" aria-label="Batal pilih"></button><b id="selcount"></b><button id="selpin" class="ib" aria-label="Sematkan"></button><button id="seldel" class="ib" aria-label="Hapus"></button></div>
@@ -608,88 +631,56 @@ $('file').onchange=async e=>{
   e.target.value='';
 };
 
-// === SFX: khusus iPhone & Android (Default hening) ===
-const SFX=(()=>{
-  let ac,lastScroll=0,lastY=0;
-  const ctx=()=>{
-    if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}
-    if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
-    return ac;
+// === SFX Gulir: khusus iPhone & Android (Default hening) ===
+const ScrollSFX=(()=>{
+  let ac,lastT=0,raf=0;
+  const lastY=new WeakMap();
+  const unlock=()=>{
+    try{
+      if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}
+      if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
+    }catch(e){}
   };
-  const play=(type)=>{
+  ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true,capture:true}));
+  const tick=()=>{
     const st=set.style;
     if(st!=='iphone'&&st!=='android')return;
-    const c=ctx();if(!c)return;
-    const t=c.currentTime,g=c.createGain(),o=c.createOscillator();
+    unlock();
+    if(!ac||ac.state!=='running')return;
+    const now=performance.now();
+    if(now-lastT<52)return;
+    lastT=now;
+    const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
     if(st==='iphone'){
-      // Karakter iOS: jernih, tipis, presisi
-      if(type==='tap'){
-        o.type='sine';
-        o.frequency.setValueAtTime(1100,t);
-        o.frequency.exponentialRampToValueAtTime(380,t+0.025);
-        g.gain.setValueAtTime(0.06,t);
-        g.gain.exponentialRampToValueAtTime(0.001,t+0.03);
-        o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.035);
-      }else if(type==='scroll'){
-        o.type='triangle';
-        o.frequency.setValueAtTime(1800,t);
-        o.frequency.exponentialRampToValueAtTime(900,t+0.012);
-        g.gain.setValueAtTime(0.018,t);
-        g.gain.exponentialRampToValueAtTime(0.001,t+0.015);
-        o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.018);
-      }else if(type==='drawer'){
-        // Whoosh halus
-        const buf=c.createBuffer(1,c.sampleRate*0.09,c.sampleRate),d=buf.getChannelData(0);
-        for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
-        const src=c.createBufferSource(),f=c.createBiquadFilter();
-        src.buffer=buf;f.type='bandpass';
-        f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(1600,t+0.09);
-        f.Q.value=1.2;
-        g.gain.setValueAtTime(0.03,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
-        src.connect(f);f.connect(g);g.connect(c.destination);src.start(t);
-      }
+      o.type='sine';
+      o.frequency.setValueAtTime(1650,t);
+      o.frequency.exponentialRampToValueAtTime(780,t+0.014);
+      g.gain.setValueAtTime(0.024,t);
+      g.gain.exponentialRampToValueAtTime(0.0008,t+0.016);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.018);
     }else{
-      // Karakter Android: lebih rendah, bulat, empuk
-      if(type==='tap'){
-        o.type='sine';
-        o.frequency.setValueAtTime(320,t);
-        o.frequency.exponentialRampToValueAtTime(110,t+0.04);
-        g.gain.setValueAtTime(0.08,t);
-        g.gain.exponentialRampToValueAtTime(0.001,t+0.045);
-        o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.05);
-      }else if(type==='scroll'){
-        o.type='sine';
-        o.frequency.setValueAtTime(520,t);
-        o.frequency.exponentialRampToValueAtTime(260,t+0.018);
-        g.gain.setValueAtTime(0.022,t);
-        g.gain.exponentialRampToValueAtTime(0.001,t+0.022);
-        o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.025);
-      }else if(type==='drawer'){
-        o.type='triangle';
-        o.frequency.setValueAtTime(160,t);
-        o.frequency.exponentialRampToValueAtTime(280,t+0.08);
-        g.gain.setValueAtTime(0.035,t);
-        g.gain.exponentialRampToValueAtTime(0.001,t+0.085);
-        o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.09);
+      o.type='triangle';
+      o.frequency.setValueAtTime(480,t);
+      o.frequency.exponentialRampToValueAtTime(220,t+0.02);
+      g.gain.setValueAtTime(0.028,t);
+      g.gain.exponentialRampToValueAtTime(0.0008,t+0.024);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.026);
+    }
+  };
+  const handle=e=>{
+    const box=e.target&&e.target.nodeType===1?e.target:null;
+    if(!box)return;
+    const y=box.scrollTop||0;
+    const prev=lastY.get(box)??y;
+    if(Math.abs(y-prev)>=32){
+      lastY.set(box,y);
+      if(!raf){
+        raf=requestAnimationFrame(()=>{raf=0;tick()});
       }
     }
   };
-  document.addEventListener('pointerdown',e=>{
-    const el=e.target.closest('button,.note,.chip,.mi,.row');
-    if(!el)return;
-    if(el.id==='menu')play('drawer');
-    else play('tap');
-  },true);
-  const onScroll=e=>{
-    const now=performance.now(),y=e.target.scrollTop||0;
-    if(Math.abs(y-lastY)>36&&now-lastScroll>55){
-      lastY=y;lastScroll=now;play('scroll');
-    }
-  };
-  document.querySelector('main').addEventListener('scroll',onScroll,{passive:true});
-  $('drawer').addEventListener('scroll',onScroll,{passive:true});
-  $('drawer').addEventListener('close',()=>play('drawer'));
-  return {play};
+  for(const el of [document.querySelector('main'),$('drawer'),$('settings'),$('items')])el.addEventListener('scroll',handle,{passive:true});
+  return {tick};
 })();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
