@@ -310,7 +310,7 @@ function ibtn(n,label){const b=document.createElement('button');b.className='ib'
 function setIcon(id,n,label){const b=$(id);b.innerHTML=ico(n);b.setAttribute('aria-label',label);b.title=label}
 const themes={light:['#f3f5f7','#ffffff','#17202a','#1f6f5c'],dark:['#14181d','#212830','#e8edf2','#6fd0b4'],sepia:['#efe3c8','#f8efda','#48382a','#8a4f1d']};
 const ios={light:['#F2F2F7','#FFFFFF','#1C1C1E','#9A5B00'],dark:['#000000','#1C1C1E','#F2F2F7','#FFB454']};
-const pal={iphone:ios,android:{light:['#FFF8F0','#F6ECDD','#1F1B16','#7A4A00'],dark:['#17130E','#2A2118','#EDE1D5','#FFB866']}};
+const pal={iphone:ios,android:{light:themes.light,dark:themes.dark}};
 const keys=['bg','card','text','accent'];
 let broken=false;
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){broken=true;return d}};
