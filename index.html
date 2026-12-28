@@ -200,6 +200,28 @@ html.wp #big,html.wp .sec,html.wp #empty{text-shadow:0 0 8px var(--bg)}
 body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
 header{width:100%;flex:none}
 main{width:100%;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:12px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.walls{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.walls button{width:100%;min-width:0}
+.walls i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#0009;color:#fff}
+.walls i svg{width:16px;height:16px}
+/* Android: bentuk lebih kotak */
+html.s-android .note,html.s-android .hero,html.s-android .stats div,html.s-android .mi,html.s-android .row{border-radius:8px}
+html.s-android .chip,html.s-android .seg button,html.s-android .walls button,html.s-android .mi .bg{border-radius:6px}
+html.s-android .seg,html.s-android #q,html.s-android #add{border-radius:10px}
+html.s-android dialog#drawer{border-radius:0}
+html.s-android dialog#ss{border-radius:12px 12px 0 0}
+/* iPhone: liquid glass. Blur hanya di elemen yang sedikit supaya tidak berat */
+html.lg{--glass:linear-gradient(135deg,color-mix(in srgb,#fff 14%,transparent),transparent 45%,color-mix(in srgb,#fff 5%,transparent));--edge:inset 0 1px 0 #ffffff55,inset 0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent)}
+html.lg .grp,html.lg.wp .grp{background:var(--glass),color-mix(in srgb,var(--card) 76%,transparent);box-shadow:var(--edge);border-radius:20px}
+html.lg .grp .note:not([data-sw]){background:none}
+html.lg #q,html.lg .chip:not(.on),html.lg.wp .chip:not(.on),html.lg #drawer .hero,html.lg #drawer .stats div,html.lg #drawer .seg{border:0;background:var(--glass),color-mix(in srgb,var(--card) 62%,transparent);box-shadow:var(--edge)}
+html.lg #q{border-radius:28px}
+html.lg #add{background:var(--glass),color-mix(in srgb,var(--accent) 85%,transparent);box-shadow:var(--edge),0 4px 16px #0004}
+html.lg dialog#drawer{background:var(--glass),color-mix(in srgb,var(--bg) 92%,transparent);box-shadow:var(--edge)}
+html.lg.kaca #q,html.lg.kaca #add{-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6)}
+html.lg.kaca .grp{background:var(--glass),color-mix(in srgb,var(--card) 58%,transparent)}
+html.lg.kaca dialog#drawer{background:var(--glass),color-mix(in srgb,var(--bg) 68%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+html.lg.kaca #drawer::backdrop{background:#0005}
 </style>
 </head>
 <body>
@@ -244,6 +266,7 @@ main{width:100%;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
   <div id="accw" style="margin-top:12px"><div>Warna aksen</div><div class="sw" id="sw"></div></div>
   <div style="margin-top:14px">Jenis huruf<div class="seg" id="font"></div></div>
   <div style="margin-top:12px">Ukuran teks<div class="seg" id="size"></div></div>
+  <div style="margin-top:14px" id="glassw" hidden>Liquid glass<div class="seg" id="glass"></div></div>
   <div style="margin-top:14px">Wallpaper<div class="walls" id="walls"></div></div>
   <div style="margin-top:14px" id="dimw">Redup wallpaper<div class="seg" id="dim"></div></div>
   <input type="file" id="wfile" accept="image/*" hidden>
@@ -315,8 +338,8 @@ function wall(){
   const use=k=>()=>{set.wall=k;apply();save()};
   $('walls').replaceChildren(mk('Tanpa wallpaper',!v,'',ico('x'),use('')),
     ...Object.entries(WALLS).map(([k,g])=>mk('Wallpaper '+k,set.wall===k,g,'',use(k))),
-    ...(photo?[mk('Foto saya',set.wall==='photo','url("'+photo+'")','',use('photo'))]:[]),
-    mk(photo?'Ganti foto dari galeri':'Pilih foto dari galeri',false,'',ico('plus'),()=>$('wfile').click()));
+    (()=>{const on=set.wall==='photo'&&!!photo;
+      return mk(!photo?'Pilih foto dari galeri':on?'Ganti foto':'Pakai foto saya',on,photo?'url("'+photo+'")':'',!photo?ico('plus'):on?'<i>'+ico('plus')+'</i>':'',!photo||on?()=>$('wfile').click():use('photo'))})());
   $('dimw').hidden=!(set.wall==='photo'&&photo);
   seg('dim',[['Tipis','tipis'],['Sedang','sedang'],['Pekat','pekat']],set.dim||'sedang',v=>{set.dim=v;apply();save()});
 }
@@ -336,6 +359,9 @@ function apply(){
   $('list').className=set.rows?'rows':'';
   setIcon('view',set.rows?'grid':'rows',set.rows?'Tampilan grid':'Tampilan list');
   document.documentElement.className='s-'+set.style;wall();
+  const ios=set.style==='iphone',lv=set.glass==='kaca'?'kaca':'ringan';
+  $('glassw').hidden=!ios;if(ios)document.documentElement.classList.add('lg',lv);
+  seg('glass',[['Ringan','ringan'],['Kaca','kaca']],lv,v=>{set.glass=v;apply();save()});
 }
 function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 const ttl=n=>n.title.trim()||(n.kind==='list'?(n.items[0]||{}).t:n.body.split('\n')[0])||'Tanpa judul';
