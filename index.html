@@ -1,6 +1,4 @@
-import pathlib
-
-html = r"""<!doctype html>
+<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -231,12 +229,10 @@ html.lg #q,html.lg .chip:not(.on),html.lg.wp .chip:not(.on),html.lg #drawer .her
 html.lg #q{border-radius:28px}
 html.lg #add{background:var(--glass),color-mix(in srgb,var(--accent) 85%,transparent);box-shadow:var(--edge),0 4px 16px #0004}
 html.lg dialog#drawer{background:var(--glass),color-mix(in srgb,var(--bg) 92%,transparent);box-shadow:var(--edge)}
-/* Level 2: Kaca */
 html.lg.kaca #q,html.lg.kaca #add{-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6)}
 html.lg.kaca .grp{background:var(--glass),color-mix(in srgb,var(--card) 58%,transparent)}
 html.lg.kaca dialog#drawer{background:var(--glass),color-mix(in srgb,var(--bg) 68%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
 html.lg.kaca #drawer::backdrop{background:#0005}
-/* Level 3: Kaca+ (lebih bening & tegas, tetap ringan) */
 html.lg.kaca3{--glass:linear-gradient(135deg,color-mix(in srgb,#fff 26%,transparent),transparent 42%,color-mix(in srgb,#fff 10%,transparent));--edge:inset 0 1px 0 #ffffff88,inset 0 0 0 1px color-mix(in srgb,var(--text) 16%,transparent)}
 html.lg.kaca3 #q,html.lg.kaca3 #add{-webkit-backdrop-filter:blur(14px) saturate(1.85);backdrop-filter:blur(14px) saturate(1.85)}
 html.lg.kaca3 #q{background:var(--glass),color-mix(in srgb,var(--card) 42%,transparent)}
@@ -308,9 +304,9 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
   </section>
   <section class="sbox">
     <div class="sbox-t">Latar</div>
-    <div class="sitem"><span>Wallpaper</span><div class="walls" id="walls"></div></div>
+    <div class="sitem"><span>Wallpaper (Foto / GIF Portrait)</span><div class="walls" id="walls"></div></div>
     <div class="sitem" id="dimw"><span>Redup wallpaper</span><div class="seg" id="dim"></div></div>
-    <input type="file" id="wfile" accept="image/*" hidden>
+    <input type="file" id="wfile" accept="image/*,image/gif" hidden>
   </section>
   <section class="sbox">
     <div class="sbox-t">Cadangan Data</div>
@@ -328,7 +324,7 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSION='1.0.1.0',EMAIL=''; // isi EMAIL dengan alamat penerima laporan bug
+const VERSION='1.0.1.0',EMAIL='';
 const P={"mail": "M3 5h18v14H3zM3 6l9 7 9-7", "menu": "M4 6h16M4 12h16M4 18h10", "sort": "M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3", "grid": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", "rows": "M4 5h16v5H4zM4 14h16v5H4z", "back": "M19 12H5M11 6l-6 6 6 6", "undo": "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", "redo": "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", "share": "M12 15V3M7 8l5-5 5 5M5 13v8h14v-8", "pin": "M9 3h6l-1 6 3 4H7l3-4zM12 13v8", "trash": "M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6", "check": "M4 6l2 2 3-4M13 6h7M4 16l2 2 3-4M13 16h7", "text": "M4 6h16M4 11h16M4 16h10", "plus": "M12 5v14M5 12h14", "x": "M6 6l12 12M18 6L6 18", "restore": "M4 4v6h6M5 10a8 8 0 112 8", "notes": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", "folder": "M3 6h6l2 3h10v10H3z", "gear": "M4 7h9M19 7h1M4 17h1M11 17h9M16 4a3 3 0 110 6 3 3 0 010-6M8 14a3 3 0 110 6 3 3 0 010-6", "out": "M12 3v12M7 10l5 5 5-5M5 21h14", "in": "M12 15V3M7 8l5-5 5 5M5 21h14"};
 const ico=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>';
 function ibtn(n,label){const b=document.createElement('button');b.className='ib';b.innerHTML=ico(n);b.setAttribute('aria-label',label);b.title=label;return b}
@@ -361,13 +357,12 @@ function sw(){
   const mk=(n,c)=>{const b=document.createElement('button');b.dataset.c=c;b.className='dot';b.setAttribute('aria-label','Aksen '+n);
     if(c)b.style.background=c;else{b.textContent='Bawaan';b.classList.add('txt')}
     b.onclick=()=>{set.accent=c;apply();save()};return b};
-  const p=document.createElement('input');p.type='color';p.setAttribute('aria-label','Warna aksen bebas');p.value=set.accent||'#1f7a5c';
+  const p=document.createElement('input');p.type='color';p.setAttribute('aria-label','Warna aksen bebas');p.value=set.accent||'#1f6f5c';
   p.oninput=()=>{set.accent=p.value.toUpperCase();apply();save()};
   $('sw').replaceChildren(mk('Bawaan',''),...presets.map(([n,c])=>mk(n,c)),p);
 }
 function seg(id,opts,val,fn){$(id).replaceChildren(...opts.map(([t,v])=>{const b=el('button',t);b.type='button';b.className=v===val?'on':'';b.setAttribute('aria-pressed',v===val);b.onclick=()=>fn(v);return b}))}
 const pick=k=>v=>{set[k]=v;apply();save();render()};
-// Wallpaper: bawaan mengikuti warna tema, atau foto dari galeri (disimpan di HP ini saja)
 const mix=(c,p)=>'color-mix(in srgb,'+c+' '+p+'%,var(--bg))';
 const WALLS={
   senja:'linear-gradient(160deg,'+mix('#ff8a5c',55)+','+mix('#b25ad6',35)+' 55%,var(--bg))',
@@ -387,7 +382,7 @@ function wall(){
   $('walls').replaceChildren(mk('Tanpa wallpaper',!v,'',ico('x'),use('')),
     ...Object.entries(WALLS).map(([k,g])=>mk('Wallpaper '+k,set.wall===k,g,'',use(k))),
     (()=>{const on=set.wall==='photo'&&!!photo;
-      return mk(!photo?'Pilih foto dari galeri':on?'Ganti foto':'Pakai foto saya',on,photo?'url("'+photo+'")':'',!photo?ico('plus'):on?'<i>'+ico('plus')+'</i>':'',!photo||on?()=>$('wfile').click():use('photo'))})());
+      return mk(!photo?'Pilih foto atau GIF portrait':on?'Ganti foto/GIF':'Pakai foto/GIF saya',on,photo?'url("'+photo+'")':'',!photo?ico('plus'):on?'<i>'+ico('plus')+'</i>':'',!photo||on?()=>$('wfile').click():use('photo'))})());
   $('dimw').hidden=!(set.wall==='photo'&&photo);
   seg('dim',[['Tipis','tipis'],['Sedang','sedang'],['Pekat','pekat']],set.dim||'sedang',v=>{set.dim=v;apply();save()});
 }
@@ -444,7 +439,6 @@ function card(n,tr){
   }else gesture(b,n);
   return b;
 }
-// iPhone: geser untuk sematkan/hapus dengan indikator ambang batas. Android: tekan lama untuk pilih banyak.
 const sel=new Set();
 function gesture(b,n){
   b.dataset.id=n.id;if(sel.has(n.id))b.classList.add('sel');
@@ -508,7 +502,6 @@ function render(){
   chips();selbar();
 }
 
-// Editor
 const snap=()=>JSON.stringify([cur.title,cur.body,cur.items,cur.kind,cur.folder]);
 function push(){const s=snap();if(s===hist[hi])return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>60)hist.shift();hi=hist.length-1}
 function touch(now){cur.time=Date.now();save();clearTimeout(timer);if(now)push();else timer=setTimeout(push,600)}
@@ -572,7 +565,6 @@ $('purge').onclick=()=>{if(confirm('Kosongkan sampah? Ini tidak bisa dibalikin.'
 $('q').oninput=render;
 $('sort').onchange=e=>{set.sort=e.target.value;save();render()};
 
-// Folder
 function flist(){
   $('fl').replaceChildren(...folders.map(f=>{
     const d=document.createElement('div');d.className='it';const s=el('span',f);s.style.flex=1;
@@ -591,7 +583,6 @@ $('selx').onclick=()=>{sel.clear();render()};
 $('selpin').onclick=()=>{const l=picked(),v=!l.every(n=>n.pin);l.forEach(n=>n.pin=v);sel.clear();save();render()};
 $('seldel').onclick=()=>{picked().forEach(n=>n.del=Date.now());sel.clear();save();render()};
 
-// Menu samping dan urutkan
 function item(ic,t,on,fn,n,c){const b=document.createElement('button');b.className='mi'+(on?' on':'');b.innerHTML='<span class="bg" style="flex:none'+(c?';--c:'+c:'')+'">'+ico(ic)+'</span>';b.append(el('span',t));if(n!==undefined)b.append(el('small',n));b.onclick=fn;return b}
 function box(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d}
 function menu(){
@@ -626,16 +617,32 @@ $('sortbtn').onclick=()=>{
 };
 for(const d of [$('drawer'),$('ss')])d.onclick=e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()};
 
-// Pengaturan
 $('view').onclick=()=>{set.rows=!set.rows;apply();save()};
 $('gear').onclick=()=>$('settings').showModal();
 $('close').onclick=()=>$('settings').close();
 keys.forEach((k,i)=>$(k).oninput=e=>{set.custom[i]=e.target.value;apply();save()});
 $('wfile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
+  const isGif=f.type==='image/gif'||/\.gif$/i.test(f.name);
+  if(isGif&&f.size>1500000){alert('Ukuran GIF terlalu besar (maksimal 1,5 MB) agar aplikasi tetap ringan.');return}
   const url=URL.createObjectURL(f);
   try{
     const img=new Image();img.src=url;await img.decode();
+    if(isGif){
+      if(!img.naturalHeight||!img.naturalWidth||img.naturalHeight<=img.naturalWidth){
+        alert('Wallpaper GIF harus portrait (tinggi lebih besar dari lebar).');return;
+      }
+      const data=await new Promise((res,rej)=>{
+        const r=new FileReader();
+        r.onload=()=>res(r.result);
+        r.onerror=()=>rej(new Error('read'));
+        r.readAsDataURL(f);
+      });
+      if(typeof data!=='string'||!data.startsWith('data:image/gif')){alert('GIF tidak bisa dibaca.');return}
+      try{localStorage.setItem('wall',JSON.stringify(data))}
+      catch(err){alert('Penyimpanan tidak cukup untuk GIF ini. Coba GIF yang lebih kecil.');return}
+      photo=data;set.wall='photo';apply();save();return;
+    }
     let side=1440,q=.75,data;
     do{
       const k=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement('canvas');
@@ -646,7 +653,7 @@ $('wfile').onchange=async e=>{
     try{localStorage.setItem('wall',JSON.stringify(data))}
     catch(err){alert('Penyimpanan tidak cukup untuk foto ini.');return}
     photo=data;set.wall='photo';apply();save();
-  }catch(err){alert('Foto tidak bisa dibaca. Coba foto lain.')}
+  }catch(err){alert('File tidak bisa dibaca. Coba file lain.')}
   finally{URL.revokeObjectURL(url)}
 };
 $('export').onclick=()=>{
@@ -683,7 +690,3 @@ if(broken)alert('Data tersimpan tidak bisa dibaca, jadi penyimpanan otomatis dim
 </script>
 </body>
 </html>
-"""
-
-pathlib.Path("index.html").write_text(html, encoding="utf-8")
-print("OK:", len(html), "chars")
