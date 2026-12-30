@@ -128,7 +128,7 @@ dialog#editor,dialog#settings{width:100vw;max-width:100vw;height:100dvh;max-heig
 .eh.foot{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:space-between !important;gap:4px;width:100%;margin:6px 0 0;flex:0 0 auto !important}
 .eh.foot>.ib{flex:0 0 44px !important;width:44px;height:44px;margin:0 !important}
 #editor #title{background:none;font-size:1.5em;padding:6px 0;flex:none}
-#editor #fsel{width:auto;align-self:flex-start;border:0;border-radius:20px;padding:6px 12px;margin-bottom:8px;flex:none}
+#editor #fsel{width:auto;align-self:flex-start;background:var(--card);color:var(--text);border:1px solid color-mix(in srgb,var(--text) 18%,transparent);border-radius:20px;padding:6px 12px;margin-bottom:8px;flex:none}
 #editor #body{flex:1;min-height:0;height:auto;background:none;padding:6px 0;resize:none;outline:0}
 #editor #items{flex:1;min-height:0;max-height:none;background:none;padding:0}
 .row{display:flex;align-items:center;gap:10px;width:100%;margin-top:0;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:14px;padding:12px 14px;text-align:left;justify-content:center;font-weight:500}
@@ -273,28 +273,34 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
 
 /* Efek Kertas khusus gaya Default & Android (tidak aktif di iPhone) */
 html.s-default.paper-garis .note,html.s-android.paper-garis .note{
-  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,color-mix(in srgb,var(--text) 12%,transparent) 27px,color-mix(in srgb,var(--text) 12%,transparent) 28px);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,color-mix(in srgb,var(--text) 14%,transparent) 27px,color-mix(in srgb,var(--text) 14%,transparent) 28px);
   background-position:0 10px;
 }
 html.s-default.paper-kotak .note,html.s-android.paper-kotak .note{
   background-image:
-    linear-gradient(to right,color-mix(in srgb,var(--text) 10%,transparent) 1px,transparent 1px),
-    linear-gradient(to bottom,color-mix(in srgb,var(--text) 10%,transparent) 1px,transparent 1px);
+    linear-gradient(to right,color-mix(in srgb,var(--text) 12%,transparent) 1px,transparent 1px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--text) 12%,transparent) 1px,transparent 1px);
   background-size:18px 18px;
 }
+/* Bon Belanja: warna teks & latar dikondisikan agar selalu jelas (terang & gelap) */
 html.s-default.paper-bon .note,html.s-android.paper-bon .note{
   background-color:#f6ebd2;
-  color:#2b2115;
-  border-top:2px dashed #8a5a2b66;
-  border-bottom:2px dashed #8a5a2b66;
-  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 26px,#8a5a2b29 26px,#8a5a2b29 27px);
+  color:#24190e;
+  border-top:2px dashed #7a4d2288;
+  border-bottom:2px dashed #7a4d2288;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 26px,#7a4d2233 26px,#7a4d2233 27px);
 }
 html.s-default.paper-bon .note p,html.s-android.paper-bon .note p,
 html.s-default.paper-bon .note small,html.s-android.paper-bon .note small,
 html.s-default.paper-bon .note .nh>span,html.s-android.paper-bon .note .nh>span{
-  color:#3c2d1e;
+  color:#362516;
+  opacity:.92;
 }
 /* Area tulis di Editor: warna font & garis kertas jelas di Default & Android */
+html.s-default #editor,html.s-android #editor{
+  background:var(--bg);
+  color:var(--text);
+}
 html.s-default #editor #body,html.s-android #editor #body,
 html.s-default #editor #title,html.s-android #editor #title,
 html.s-default #editor #items,html.s-android #editor #items{
@@ -302,20 +308,20 @@ html.s-default #editor #items,html.s-android #editor #items{
 }
 html.s-default.paper-garis #editor #body,html.s-android.paper-garis #editor #body{
   line-height:30px;
-  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,color-mix(in srgb,var(--text) 16%,transparent) 29px,color-mix(in srgb,var(--text) 16%,transparent) 30px);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,color-mix(in srgb,var(--text) 18%,transparent) 29px,color-mix(in srgb,var(--text) 18%,transparent) 30px);
   background-attachment:local;
 }
 html.s-default.paper-kotak #editor #body,html.s-android.paper-kotak #editor #body{
   line-height:28px;
   background-image:
-    linear-gradient(to right,color-mix(in srgb,var(--text) 13%,transparent) 1px,transparent 1px),
-    linear-gradient(to bottom,color-mix(in srgb,var(--text) 13%,transparent) 1px,transparent 1px);
+    linear-gradient(to right,color-mix(in srgb,var(--text) 15%,transparent) 1px,transparent 1px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--text) 15%,transparent) 1px,transparent 1px);
   background-size:20px 20px;
   background-attachment:local;
 }
 html.s-default.paper-bon #editor,html.s-android.paper-bon #editor{
   background-color:#efe2c4;
-  color:#2b2115;
+  color:#24190e;
 }
 html.s-default.paper-bon #editor #title,html.s-android.paper-bon #editor #title,
 html.s-default.paper-bon #editor #body,html.s-android.paper-bon #editor #body,
@@ -327,12 +333,17 @@ html.s-default.paper-bon #editor #body,html.s-android.paper-bon #editor #body{
   padding:8px 12px;
   border-radius:10px;
   background-color:#faf2df;
-  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#8a5a2b33 29px,#8a5a2b33 30px);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#7a4d223d 29px,#7a4d223d 30px);
   background-attachment:local;
 }
 html.s-default.paper-bon #editor #items .it,html.s-android.paper-bon #editor #items .it{
-  border-bottom:1px dashed #8a5a2b44;
+  border-bottom:1px dashed #7a4d224d;
   padding:5px 0;
+}
+html.s-default.paper-bon #editor #fsel,html.s-android.paper-bon #editor #fsel{
+  background-color:#faf2df;
+  color:#24190e;
+  border-color:#8a5a2b55;
 }
 </style>
 </head>
