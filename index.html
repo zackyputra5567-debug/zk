@@ -429,7 +429,7 @@ const WALLS={
 let photo=load('wall','');
 if(typeof photo!=='string'||!photo.startsWith('data:image/'))photo='';
 function wall(){
-  const v=set.wall==='photo'?(photo?'url("'+photo+'")':''):WALLS[set.wall]||'';
+  const v=set.wall==='photo'?(photo?'url('+JSON.stringify(photo)+')':''):WALLS[set.wall]||'';
   const root=document.documentElement;root.classList.toggle('wp',!!v);
   root.style.setProperty('--wall',v||'none');
   const isPhoto=set.wall==='photo'&&!!photo;
@@ -866,10 +866,13 @@ function renderCropPreview(){
   $('gczoom').value=Math.round(effScale*100);
 }
 function openGifCrop(data,w,h){
-  pendingGifData=data;pendingGifW=w;pendingGifH=h;
+  pendingGifData=data;
+  pendingGifW=w||9;
+  pendingGifH=h||16;
   gcMode='full';gcScale=1;gcX=0;gcY=0;
   $('gcimg').src=data;
-  $('gifcrop').showModal();
+  if(!$('gifcrop').open)$('gifcrop').showModal();
+  renderCropPreview();
   requestAnimationFrame(renderCropPreview);
 }
 $('gcfull').onclick=()=>{gcMode='full';gcScale=1;gcX=0;gcY=0;renderCropPreview()};
@@ -896,11 +899,18 @@ $('gczoom').oninput=e=>{gcMode='crop';gcScale=Math.max(1,Number(e.target.value)/
   f.onpointerup=endDrag;f.onpointercancel=endDrag;
 }
 $('gccancel').onclick=()=>{pendingGifData='';$('gifcrop').close()};
+function persistWallData(dataToSave){
+  try{
+    localStorage.setItem('wall',JSON.stringify(dataToSave));
+    return true;
+  }catch(err){
+    return false;
+  }
+}
 $('gcapply').onclick=()=>{
-  const dataToSave=pendingGifData||$('gcimg').src;
-  if(!dataToSave||!dataToSave.startsWith('data:image/gif'))return;
-  try{localStorage.setItem('wall',JSON.stringify(dataToSave))}
-  catch(err){alert('Penyimpanan lokal browser/WebView penuh untuk GIF ini.');return}
+  const dataToSave=pendingGifData||$('gcimg').getAttribute('src')||'';
+  if(!dataToSave)return;
+  const savedToStorage=persistWallData(dataToSave);
   photo=dataToSave;
   set.wall='photo';
   set.wmode=gcMode;
@@ -909,7 +919,11 @@ $('gcapply').onclick=()=>{
   set.wy=gcMode==='crop'?gcY:0;
   pendingGifData='';
   $('gifcrop').close();
-  apply();saveNow();
+  apply();
+  saveNow();
+  if(!savedToStorage){
+    alert('GIF terpasang untuk sesi ini, tapi ukurannya melebihi batas penyimpanan lokal permanen (sekitar 5 MB) sehingga mungkin perlu dipilih ulang setelah aplikasi ditutup.');
+  }
 };
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
