@@ -125,7 +125,8 @@ dialog#editor,dialog#settings{width:100vw;max-width:100vw;height:100dvh;max-heig
 .eh{display:flex;align-items:center;gap:4px;margin:0 -8px 4px}
 .eh .ib:first-child{margin-right:auto}
 .eh h2{margin-right:auto;padding-left:6px}
-.eh.foot{justify-content:space-around;margin:4px -8px 0}
+.eh.foot{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:space-between !important;gap:4px;width:100%;margin:6px 0 0;flex:0 0 auto !important}
+.eh.foot>.ib{flex:0 0 44px !important;width:44px;height:44px;margin:0 !important}
 #editor #title{background:none;font-size:1.5em;padding:6px 0;flex:none}
 #editor #fsel{width:auto;align-self:flex-start;border:0;border-radius:20px;padding:6px 12px;margin-bottom:8px;flex:none}
 #editor #body{flex:1;min-height:0;height:auto;background:none;padding:6px 0;resize:none;outline:0}
@@ -220,6 +221,7 @@ html.wp.s-iphone .grp{background:color-mix(in srgb,var(--card) 86%,transparent)}
 html.wp.s-iphone .grp .note:not([data-sw]){background:none}
 html.wp.s-android .note.pin{background:color-mix(in srgb,color-mix(in srgb,var(--accent) 18%,var(--card)) 90%,transparent)}
 html.wp #big,html.wp .sec,html.wp #empty{text-shadow:0 0 8px var(--bg)}
+html.wp #q{background:color-mix(in srgb,var(--card) 90%,transparent)}
 .walls{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .walls button{width:48px;height:64px;padding:0;border-radius:12px;display:grid;place-items:center;background-size:cover;background-position:center;font-size:.75em}
 .walls button.on{outline:3px solid var(--accent);outline-offset:2px}
@@ -267,6 +269,62 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
 @media (prefers-reduced-motion:reduce){#splash,.sp-box,.sp-bar i,.s-iphone .note,.s-iphone .sw-track,.s-iphone .sw-ico{animation:none!important;transition:none!important}}
 
 
+
+
+/* Efek Kertas khusus gaya Default & Android (tidak aktif di iPhone) */
+html.s-default.paper-garis .note,html.s-android.paper-garis .note{
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,color-mix(in srgb,var(--text) 11%,transparent) 27px,color-mix(in srgb,var(--text) 11%,transparent) 28px);
+  background-position:0 10px;
+}
+html.s-default.paper-kotak .note,html.s-android.paper-kotak .note{
+  background-image:
+    linear-gradient(to right,color-mix(in srgb,var(--text) 9%,transparent) 1px,transparent 1px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--text) 9%,transparent) 1px,transparent 1px);
+  background-size:18px 18px;
+}
+html.s-default.paper-bon .note,html.s-android.paper-bon .note{
+  background-color:color-mix(in srgb,#fff8e7 78%,var(--card));
+  color:color-mix(in srgb,var(--text) 92%,#2b2115);
+  border-top:2px dashed color-mix(in srgb,var(--text) 28%,transparent);
+  border-bottom:2px dashed color-mix(in srgb,var(--text) 28%,transparent);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 26px,color-mix(in srgb,#8a5a2b 16%,transparent) 26px,color-mix(in srgb,#8a5a2b 16%,transparent) 27px);
+}
+/* Area tulis di Editor: garis & tekstur kertas khusus Default & Android */
+html.s-default.paper-garis #editor #body,html.s-android.paper-garis #editor #body{
+  line-height:30px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,color-mix(in srgb,var(--text) 14%,transparent) 29px,color-mix(in srgb,var(--text) 14%,transparent) 30px);
+  background-attachment:local;
+}
+html.s-default.paper-kotak #editor #body,html.s-android.paper-kotak #editor #body{
+  line-height:28px;
+  background-image:
+    linear-gradient(to right,color-mix(in srgb,var(--text) 11%,transparent) 1px,transparent 1px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--text) 11%,transparent) 1px,transparent 1px);
+  background-size:20px 20px;
+  background-attachment:local;
+}
+html.s-default.paper-bon #editor,html.s-android.paper-bon #editor{
+  background-color:color-mix(in srgb,#fff7e2 85%,var(--bg));
+}
+html.s-default.paper-bon #editor #body,html.s-android.paper-bon #editor #body{
+  line-height:30px;
+  padding:8px 12px;
+  border-radius:10px;
+  background-color:color-mix(in srgb,#fffdf7 70%,var(--card));
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,color-mix(in srgb,#8a5a2b 20%,transparent) 29px,color-mix(in srgb,#8a5a2b 20%,transparent) 30px);
+  background-attachment:local;
+}
+html.s-default.paper-bon #editor #items .it,html.s-android.paper-bon #editor #items .it{
+  border-bottom:1px dashed color-mix(in srgb,#8a5a2b 26%,transparent);
+  padding:5px 0;
+}
+/* Android Mode Kotak vs Mode Panjang */
+html.s-android.ad-kotak #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;column-count:unset}
+html.s-android.ad-kotak #list.rows{grid-template-columns:1fr}
+html.s-android.ad-kotak .note{margin-bottom:0;min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
+html.s-android.ad-panjang #list{display:flex;flex-direction:column;gap:12px;column-count:unset}
+html.s-android.ad-panjang .note{margin-bottom:0;padding:18px 18px;min-height:108px}
+html.s-android.ad-panjang .note p{-webkit-line-clamp:6}
 
 </style>
 </head>
@@ -316,9 +374,11 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
     <div class="sitem" id="glassw" hidden><span>Liquid glass</span><div class="seg" id="glass"></div></div>
   </section>
   <section class="sbox">
-    <div class="sbox-t">Tipografi</div>
+    <div class="sbox-t">Tipografi &amp; Kertas</div>
     <div class="sitem"><span>Jenis huruf</span><div class="seg" id="font"></div></div>
     <div class="sitem"><span>Ukuran teks</span><div class="seg" id="size"></div></div>
+    <div class="sitem" id="paperw"><span>Efek kertas (Default &amp; Android)</span><div class="seg" id="paper"></div></div>
+    <div class="sitem" id="admodew" hidden><span>Mode tata letak Android</span><div class="seg" id="admode"></div></div>
   </section>
   <section class="sbox">
     <div class="sbox-t">Latar</div>
@@ -362,7 +422,7 @@ const raw=load('notes',[]);
 if(!Array.isArray(raw))broken=true;
 let notes=arr(raw).filter(n=>n&&typeof n==='object').map(norm).filter(n=>!n.del||Date.now()-n.del<2592e6);
 let folders=arr(load('folders',[])).map(String);
-const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new',style:'default',accent:'',glass:'ringan',wmode:'full',wscale:1,wx:0,wy:0},load('settings',{}));
+const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new',style:'default',accent:'',glass:'ringan',wmode:'full',wscale:1,wx:0,wy:0,paper:'garis',admode:'kotak'},load('settings',{}));
 if(!/^#[0-9a-f]{6}$/i.test(set.accent))set.accent='';
 if(!['default','iphone','android'].includes(set.style))set.style='default';
 set.size=set.size<15?14:set.size>17?18:16;
@@ -451,10 +511,18 @@ function apply(){
   $('colors').style.display=th==='custom'?'grid':'none';
   $('list').className=set.rows?'rows':'';
   setIcon('view',set.rows?'grid':'rows',set.rows?'Tampilan grid':'Tampilan list');
-  document.documentElement.className='s-'+set.style;wall();
+  const isPadStyle=(set.style==='default'||set.style==='android');
+  const pv=['polos','garis','kotak','bon'].includes(set.paper)?set.paper:'garis';
+  const adm=set.admode==='panjang'?'panjang':'kotak';
+  document.documentElement.className='s-'+set.style+(isPadStyle?' paper-'+pv:'')+(set.style==='android'?' ad-'+adm:'');
+  wall();
   const ios=set.style==='iphone',lv=['ringan','kaca','kaca3'].includes(set.glass)?set.glass:'ringan';
   $('glassw').hidden=!ios;if(ios)document.documentElement.classList.add('lg',lv);
   seg('glass',[['Lv 1 Ringan','ringan'],['Lv 2 Kaca','kaca'],['Lv 3 Kaca+','kaca3']],lv,v=>{set.glass=v;apply();saveNow()});
+  $('paperw').hidden=!isPadStyle;
+  $('admodew').hidden=(set.style!=='android');
+  seg('paper',[['Polos','polos'],['Garis','garis'],['Kotak','kotak'],['Bon Belanja','bon']],pv,v=>{set.paper=v;apply();saveNow();render()});
+  seg('admode',[['Mode Kotak','kotak'],['Mode Panjang','panjang']],adm,v=>{set.admode=v;apply();saveNow();render()});
 }
 function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 const ttl=n=>n.title.trim()||(n.kind==='list'?(n.items[0]||{}).t:n.body.split('\n')[0])||'Tanpa judul';
