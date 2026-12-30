@@ -212,7 +212,7 @@ dialog{overscroll-behavior:contain}
 .mi>span:not(.bg):not(.rw){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi small{flex:none}
 .nh b{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-html.wp body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),var(--wall) center/cover no-repeat;transform:translateZ(0)}
+html.wp body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),var(--wall) var(--wpos,center)/var(--wsize,cover) no-repeat;transform:translateZ(0)}
 html.wp .note,html.wp .chip:not(.on){background:color-mix(in srgb,var(--card) 86%,transparent)}
 html.wp.s-iphone .grp{background:color-mix(in srgb,var(--card) 86%,transparent)}
 html.wp.s-iphone .grp .note:not([data-sw]){background:none}
@@ -263,6 +263,15 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
 @keyframes spIn{from{transform:scale(.96);opacity:.65}}
 @keyframes spSlide{from{transform:translateX(-15%)}to{transform:translateX(135%)}}
 @media (prefers-reduced-motion:reduce){#splash,.sp-box,.sp-bar i,.s-iphone .note,.s-iphone .sw-track,.s-iphone .sw-ico{animation:none!important;transition:none!important}}
+
+dialog#gifcrop{width:min(560px,96vw);max-height:92dvh;padding:16px;border-radius:18px;background:var(--bg);color:var(--text)}
+.gc-stage{position:relative;width:100%;aspect-ratio:9/16;max-height:54dvh;margin:10px auto;background:#0d1015;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;display:grid;place-items:center}
+.gc-frame{position:relative;overflow:hidden;border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 0 9999px #0008;touch-action:none}
+.gc-frame img{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
+.gc-ctrls{display:grid;gap:8px;margin-top:8px}
+.gc-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.gc-row label{margin:0;flex:1;min-width:160px;font-size:.85em}
+
 </style>
 </head>
 <body>
@@ -332,6 +341,29 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
 </dialog>
 
 <div id="selbar" hidden><button id="selx" class="ib" aria-label="Batal pilih"></button><b id="selcount"></b><button id="selpin" class="ib" aria-label="Sematkan"></button><button id="seldel" class="ib" aria-label="Hapus"></button></div>
+
+<dialog id="gifcrop" aria-label="Atur Crop GIF">
+  <h2>Atur Area GIF Portrait</h2>
+  <p style="font-size:.85em;opacity:.75;margin-top:4px">Geser atau atur skala/crop. Mode <b>Full</b> memakai seluruh area GIF tanpa pemotongan.</p>
+  <div class="gc-stage" id="gcstage">
+    <div class="gc-frame" id="gcframe"><img id="gcimg" alt=""></div>
+  </div>
+  <div class="gc-ctrls">
+    <div class="gc-row">
+      <button type="button" id="gcfull">Full (Tanpa Crop)</button>
+      <button type="button" id="gccrop">Mode Crop</button>
+      <button type="button" id="gccenter">Tengah</button>
+    </div>
+    <div class="gc-row" id="gczoomrow">
+      <label>Zoom / Crop <input type="range" id="gczoom" min="100" max="260" value="100"></label>
+    </div>
+  </div>
+  <div class="bar">
+    <button type="button" id="gccancel">Batal</button>
+    <button type="button" id="gcapply" class="primary end">Pakai Wallpaper</button>
+  </div>
+</dialog>
+
 <dialog id="drawer" aria-label="Menu"><div id="dl"></div></dialog>
 <dialog id="ss" aria-label="Urutkan"><h2>Urutkan</h2><div id="sl"></div></dialog>
 
@@ -354,7 +386,7 @@ const raw=load('notes',[]);
 if(!Array.isArray(raw))broken=true;
 let notes=arr(raw).filter(n=>n&&typeof n==='object').map(norm).filter(n=>!n.del||Date.now()-n.del<2592e6);
 let folders=arr(load('folders',[])).map(String);
-const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new',style:'default',accent:'',glass:'ringan'},load('settings',{}));
+const set=Object.assign({theme:'light',font:'system-ui,sans-serif',size:16,rows:false,custom:[...themes.light],sort:'new',style:'default',accent:'',glass:'ringan',wmode:'full',wscale:1,wx:0,wy:0},load('settings',{}));
 if(!/^#[0-9a-f]{6}$/i.test(set.accent))set.accent='';
 if(!['default','iphone','android'].includes(set.style))set.style='default';
 set.size=set.size<15?14:set.size>17?18:16;
@@ -399,6 +431,12 @@ function wall(){
   const v=set.wall==='photo'?(photo?'url("'+photo+'")':''):WALLS[set.wall]||'';
   const root=document.documentElement;root.classList.toggle('wp',!!v);
   root.style.setProperty('--wall',v||'none');
+  const isPhoto=set.wall==='photo'&&!!photo;
+  const sc=isPhoto&&set.wmode==='crop'?Math.max(1,Number(set.wscale)||1):1;
+  const ox=isPhoto&&set.wmode==='crop'?(Number(set.wx)||0):0;
+  const oy=isPhoto&&set.wmode==='crop'?(Number(set.wy)||0):0;
+  root.style.setProperty('--wpos',(50+ox*35)+'% '+(50+oy*35)+'%');
+  root.style.setProperty('--wsize',sc>1?(sc*100)+'%':'cover');
   const d={tipis:35,sedang:60,pekat:80}[set.dim]||60;
   root.style.setProperty('--veil',set.wall==='photo'?'color-mix(in srgb,var(--bg) '+d+'%,transparent)':'transparent');
   const mk=(label,on,bg,html,fn)=>{const b=el('button','');b.type='button';b.innerHTML=html;b.className=on?'on':'';b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',on);b.title=label;if(bg)b.style.backgroundImage=bg;b.onclick=fn;return b};
@@ -719,7 +757,7 @@ keys.forEach((k,i)=>$(k).oninput=e=>{set.custom[i]=e.target.value;apply();save()
 $('wfile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const isGif=f.type==='image/gif'||/\.gif$/i.test(f.name);
-  if(isGif&&f.size>1500000){alert('Ukuran GIF terlalu besar (maksimal 1,5 MB) agar aplikasi tetap ringan.');return}
+  if(isGif&&f.size>20971520){alert('Ukuran GIF melebihi batas aman 20 MB.');return}
   const url=URL.createObjectURL(f);
   try{
     const img=new Image();img.src=url;await img.decode();
@@ -734,9 +772,7 @@ $('wfile').onchange=async e=>{
         r.readAsDataURL(f);
       });
       if(typeof data!=='string'||!data.startsWith('data:image/gif')){alert('GIF tidak bisa dibaca.');return}
-      try{localStorage.setItem('wall',JSON.stringify(data))}
-      catch(err){alert('Penyimpanan tidak cukup untuk GIF ini. Coba GIF yang lebih kecil.');return}
-      photo=data;set.wall='photo';apply();saveNow();return;
+      openGifCrop(data,img.naturalWidth,img.naturalHeight);return;
     }
     let side=1280,q=.75,data;
     do{
@@ -776,6 +812,76 @@ $('file').onchange=async e=>{
     saveNow();render();alert(count+' catatan diimport.');
   }catch(err){alert('File tidak bisa dibaca. Pilih file .json hasil Export.')}
   e.target.value='';
+};
+
+
+let pendingGifData='',pendingGifW=0,pendingGifH=0,gcMode='full',gcScale=1,gcX=0,gcY=0;
+function renderCropPreview(){
+  const stage=$('gcstage'),frame=$('gcframe'),img=$('gcimg');
+  if(!pendingGifW||!pendingGifH)return;
+  const sw=stage.clientWidth||260,sh=stage.clientHeight||420;
+  const ratio=pendingGifW/pendingGifH;
+  let fw=sw,fh=fw/ratio;
+  if(fh>sh*0.92){fh=sh*0.92;fw=fh*ratio}
+  frame.style.width=Math.round(fw)+'px';
+  frame.style.height=Math.round(fh)+'px';
+  const effScale=gcMode==='full'?1:gcScale;
+  const maxShiftX=Math.max(0,(effScale-1)*fw*0.5);
+  const maxShiftY=Math.max(0,(effScale-1)*fh*0.5);
+  gcX=Math.max(-1,Math.min(1,gcX));
+  gcY=Math.max(-1,Math.min(1,gcY));
+  const tx=(fw*(1-effScale))*0.5 + gcX*maxShiftX;
+  const ty=(fh*(1-effScale))*0.5 + gcY*maxShiftY;
+  img.style.width=Math.round(fw)+'px';
+  img.style.height=Math.round(fh)+'px';
+  img.style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0) scale('+effScale.toFixed(3)+')';
+  $('gcfull').className=gcMode==='full'?'primary':'';
+  $('gccrop').className=gcMode==='crop'?'primary':'';
+  $('gczoomrow').hidden=gcMode!=='crop';
+  $('gczoom').value=Math.round(effScale*100);
+}
+function openGifCrop(data,w,h){
+  pendingGifData=data;pendingGifW=w;pendingGifH=h;
+  gcMode='full';gcScale=1;gcX=0;gcY=0;
+  $('gcimg').src=data;
+  $('gifcrop').showModal();
+  requestAnimationFrame(renderCropPreview);
+}
+$('gcfull').onclick=()=>{gcMode='full';gcScale=1;gcX=0;gcY=0;renderCropPreview()};
+$('gccrop').onclick=()=>{gcMode='crop';if(gcScale<1.15)gcScale=1.35;renderCropPreview()};
+$('gccenter').onclick=()=>{gcX=0;gcY=0;renderCropPreview()};
+$('gczoom').oninput=e=>{gcMode='crop';gcScale=Math.max(1,Number(e.target.value)/100);renderCropPreview()};
+{
+  let drag=false,lx=0,ly=0;
+  const f=$('gcframe');
+  f.onpointerdown=e=>{
+    if(gcMode!=='crop')return;
+    drag=true;lx=e.clientX;ly=e.clientY;
+    try{f.setPointerCapture(e.pointerId)}catch(_){}
+  };
+  f.onpointermove=e=>{
+    if(!drag||gcMode!=='crop')return;
+    const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+    const w=f.clientWidth||200,h=f.clientHeight||320;
+    gcX+=(dx/(w*0.5))*1.4;
+    gcY+=(dy/(h*0.5))*1.4;
+    renderCropPreview();
+  };
+  const endDrag=()=>{drag=false};
+  f.onpointerup=endDrag;f.onpointercancel=endDrag;
+}
+$('gccancel').onclick=()=>{pendingGifData='';$('gifcrop').close()};
+$('gcapply').onclick=()=>{
+  if(!pendingGifData)return;
+  photo=pendingGifData;
+  set.wall='photo';
+  set.wmode=gcMode;
+  set.wscale=gcMode==='crop'?gcScale:1;
+  set.wx=gcMode==='crop'?gcX:0;
+  set.wy=gcMode==='crop'?gcY:0;
+  pendingGifData='';
+  $('gifcrop').close();
+  apply();saveNow();
 };
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
