@@ -104,16 +104,18 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .s-android #big{font-weight:500}
 #purge{display:block;margin-left:auto}
 .acts{justify-content:flex-end}
-dialog#drawer{margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(300px,82vw);border-radius:0 24px 24px 0;padding:calc(20px + env(safe-area-inset-top)) 12px 16px}
+dialog#drawer{margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(312px,84vw);border-radius:0 24px 24px 0;padding:calc(18px + env(safe-area-inset-top)) 12px 16px;contain:layout style}
 #drawer[open]{display:flex;flex-direction:column}
 #drawer h2{padding:0 14px 14px}
-#dl{display:flex;flex-direction:column;gap:2px;flex:1}
-.mi{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;text-align:left;border:0;border-radius:24px;background:none;padding:10px 14px;flex:none}
+#dl{display:flex;flex-direction:column;gap:3px;flex:1;contain:content}
+.mi{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;text-align:left;border:0;border-radius:16px;background:none;padding:9px 12px;flex:none;transition:background-color .14s ease-out}
+.mi:active{transform:scale(.99)}
 .mi>span:not(.bg):not(.rw){flex:1;min-width:0;overflow-wrap:anywhere}
-.mi small{opacity:.6}
-.mi.on{background:color-mix(in srgb,var(--accent) 18%,transparent);font-weight:600}
-.dh{padding:16px 14px 6px;font-size:.75em;font-weight:600;opacity:.6}
-.foot{margin-top:auto;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent);padding-top:8px}
+.mi small{opacity:.65;font-size:.82em;font-variant-numeric:tabular-nums}
+.mi.on{background:color-mix(in srgb,var(--accent) 18%,transparent);font-weight:600;color:var(--text)}
+.dh{padding:14px 14px 5px;font-size:.72em;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.58}
+.foot{margin-top:10px;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent);padding-top:10px;display:flex;flex-direction:column;gap:3px}
+main,#list{contain:layout style}
 .s-iphone .mi{border-radius:10px}
 .s-android .mi{border-radius:28px;min-height:52px}
 dialog#ss{margin:auto auto 0;width:min(640px,100vw);max-width:100vw;border-radius:24px 24px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -264,14 +266,7 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
 @keyframes spSlide{from{transform:translateX(-15%)}to{transform:translateX(135%)}}
 @media (prefers-reduced-motion:reduce){#splash,.sp-box,.sp-bar i,.s-iphone .note,.s-iphone .sw-track,.s-iphone .sw-ico{animation:none!important;transition:none!important}}
 
-dialog#gifcrop{width:min(560px,96vw);max-height:92dvh;padding:16px;border-radius:18px;background:var(--bg);color:var(--text)}
-dialog#gifcrop button.primary{background:var(--accent);color:var(--on);border-color:var(--accent);opacity:1}
-.gc-stage{position:relative;width:100%;aspect-ratio:9/16;max-height:54dvh;margin:10px auto;background:#0d1015;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;display:grid;place-items:center}
-.gc-frame{position:relative;overflow:hidden;border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 0 9999px #0008;touch-action:none}
-.gc-frame img{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
-.gc-ctrls{display:grid;gap:8px;margin-top:8px}
-.gc-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.gc-row label{margin:0;flex:1;min-width:160px;font-size:.85em}
+
 
 </style>
 </head>
@@ -327,9 +322,9 @@ dialog#gifcrop button.primary{background:var(--accent);color:var(--on);border-co
   </section>
   <section class="sbox">
     <div class="sbox-t">Latar</div>
-    <div class="sitem"><span>Wallpaper (Foto / GIF Portrait)</span><div class="walls" id="walls"></div></div>
+    <div class="sitem"><span>Wallpaper foto</span><div class="walls" id="walls"></div></div>
     <div class="sitem" id="dimw"><span>Redup wallpaper</span><div class="seg" id="dim"></div></div>
-    <input type="file" id="wfile" accept="image/*,image/gif" hidden>
+    <input type="file" id="wfile" accept="image/jpeg,image/png,image/webp" hidden>
   </section>
   <section class="sbox">
     <div class="sbox-t">Cadangan Data</div>
@@ -343,34 +338,14 @@ dialog#gifcrop button.primary{background:var(--accent);color:var(--on);border-co
 
 <div id="selbar" hidden><button id="selx" class="ib" aria-label="Batal pilih"></button><b id="selcount"></b><button id="selpin" class="ib" aria-label="Sematkan"></button><button id="seldel" class="ib" aria-label="Hapus"></button></div>
 
-<dialog id="gifcrop" aria-label="Atur Crop GIF">
-  <h2>Atur Area GIF Portrait</h2>
-  <p style="font-size:.85em;opacity:.75;margin-top:4px">Geser atau atur skala/crop. Mode <b>Full</b> memakai seluruh area GIF tanpa pemotongan.</p>
-  <div class="gc-stage" id="gcstage">
-    <div class="gc-frame" id="gcframe"><img id="gcimg" alt=""></div>
-  </div>
-  <div class="gc-ctrls">
-    <div class="gc-row">
-      <button type="button" id="gcfull">Full (Tanpa Crop)</button>
-      <button type="button" id="gccrop">Mode Crop</button>
-      <button type="button" id="gccenter">Tengah</button>
-    </div>
-    <div class="gc-row" id="gczoomrow">
-      <label>Zoom / Crop <input type="range" id="gczoom" min="100" max="260" value="100"></label>
-    </div>
-  </div>
-  <div class="bar">
-    <button type="button" id="gccancel">Batal</button>
-    <button type="button" id="gcapply" class="primary end">Pakai Wallpaper</button>
-  </div>
-</dialog>
+
 
 <dialog id="drawer" aria-label="Menu"><div id="dl"></div></dialog>
 <dialog id="ss" aria-label="Urutkan"><h2>Urutkan</h2><div id="sl"></div></dialog>
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSION='1.0.1.0',EMAIL='';
+const VERSION='1.0.1.0',EMAIL='lightrrrom7@gmail.com';
 const P={"mail": "M3 5h18v14H3zM3 6l9 7 9-7", "menu": "M4 6h16M4 12h16M4 18h10", "sort": "M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3", "grid": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", "rows": "M4 5h16v5H4zM4 14h16v5H4z", "back": "M19 12H5M11 6l-6 6 6 6", "undo": "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", "redo": "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", "share": "M12 15V3M7 8l5-5 5 5M5 13v8h14v-8", "pin": "M9 3h6l-1 6 3 4H7l3-4zM12 13v8", "trash": "M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6", "check": "M4 6l2 2 3-4M13 6h7M4 16l2 2 3-4M13 16h7", "text": "M4 6h16M4 11h16M4 16h10", "plus": "M12 5v14M5 12h14", "x": "M6 6l12 12M18 6L6 18", "restore": "M4 4v6h6M5 10a8 8 0 112 8", "notes": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", "folder": "M3 6h6l2 3h10v10H3z", "gear": "M4 7h9M19 7h1M4 17h1M11 17h9M16 4a3 3 0 110 6 3 3 0 010-6M8 14a3 3 0 110 6 3 3 0 010-6", "out": "M12 3v12M7 10l5 5 5-5M5 21h14", "in": "M12 15V3M7 8l5-5 5 5M5 21h14"};
 const ico=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>';
 function ibtn(n,label){const b=document.createElement('button');b.className='ib';b.innerHTML=ico(n);b.setAttribute('aria-label',label);b.title=label;return b}
@@ -445,7 +420,7 @@ function wall(){
   $('walls').replaceChildren(mk('Tanpa wallpaper',!v,'',ico('x'),use('')),
     ...Object.entries(WALLS).map(([k,g])=>mk('Wallpaper '+k,set.wall===k,g,'',use(k))),
     (()=>{const on=set.wall==='photo'&&!!photo;
-      return mk(!photo?'Pilih foto atau GIF portrait':on?'Ganti foto/GIF':'Pakai foto/GIF saya',on,photo?'url("'+photo+'")':'',!photo?ico('plus'):on?'<i>'+ico('plus')+'</i>':'',!photo||on?()=>$('wfile').click():use('photo'))})());
+      return mk(!photo?'Pilih foto':on?'Ganti foto':'Pakai foto saya',on,photo?'url("'+photo+'")':'',!photo?ico('plus'):on?'<i>'+ico('plus')+'</i>':'',!photo||on?()=>$('wfile').click():use('photo'))})());
   $('dimw').hidden=!(set.wall==='photo'&&photo);
   seg('dim',[['Tipis','tipis'],['Sedang','sedang'],['Pekat','pekat']],set.dim||'sedang',v=>{set.dim=v;apply();saveNow()});
 }
@@ -743,29 +718,49 @@ $('seldel').onclick=()=>{picked().forEach(n=>n.del=Date.now());sel.clear();saveN
 function item(ic,t,on,fn,n,c){const b=document.createElement('button');b.className='mi'+(on?' on':'');b.innerHTML='<span class="bg" style="flex:none'+(c?';--c:'+c:'')+'">'+ico(ic)+'</span>';b.append(el('span',t));if(n!==undefined)b.append(el('small',n));b.onclick=fn;return b}
 function box(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d}
 function menu(){
-  const to=v=>()=>{view=v;$('drawer').close();render()},live=notes.filter(n=>!n.del),pins=live.filter(n=>n.pin).length;
+  const to=v=>()=>{view=v;$('drawer').close();render()};
+  let liveCount=0,pinCount=0,listCount=0,archCount=0,delCount=0;
+  const folderCounts=Object.create(null);
+  const recentPool=[];
+  for(const n of notes){
+    if(n.del){delCount++;continue}
+    liveCount++;
+    if(n.pin)pinCount++;
+    if(n.kind==='list')listCount++;
+    if(n.arch)archCount++;
+    if(n.folder)folderCounts[n.folder]=(folderCounts[n.folder]||0)+1;
+    recentPool.push(n);
+  }
+  recentPool.sort((a,b)=>b.time-a.time);
+  const recent=recentPool.slice(0,3);
   const hr=new Date().getHours(),hi=hr<11?'Selamat pagi':hr<15?'Selamat siang':hr<18?'Selamat sore':'Selamat malam';
-  const hero=box('hero','<img src="icon-192.png" alt=""><div><b>Znote</b><small></small></div>');hero.querySelector('small').textContent=hi;
-  const stats=box('stats',[[live.length,'Catatan'],[pins,'Disematkan'],[folders.length,'Folder']].map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join(''));
+  const hero=box('hero','<img src="icon-192.png" alt="" loading="lazy" decoding="async"><div><b>Znote</b><small></small></div>');
+  hero.querySelector('small').textContent=hi+' · Admin';
+  const stats=box('stats',[[liveCount,'Catatan'],[pinCount,'Disematkan'],[folders.length,'Folder']].map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join(''));
   const colors=['#2F6FDE','#7B4FD6','#D63F7A','#C2570C','#1F7A5C'];
   const tema=box('seg','');tema.id='qt';
   const foot=box('foot','');
-  const recent=[...live].sort((a,b)=>b.time-a.time).slice(0,3);
-  const about=box('about','<button type="button">'+ico('mail')+'Laporkan bug</button><small>Znote versi '+VERSION+'</small>');
-  about.querySelector('button').onclick=()=>{location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent('Bug Znote '+VERSION)+'&body='+encodeURIComponent('Ceritakan bugnya (lagi ngapain, apa yang terjadi):\n\n')};
-  foot.append(item('trash','Baru dihapus',view==='trash',to('trash'),notes.length-live.length,'#D9534F'),item('gear','Pengaturan',false,()=>{$('drawer').close();$('settings').showModal()},undefined,'#7A8591'));
+  const about=box('about','<button type="button">'+ico('mail')+'Kirim laporan bug (Admin)</button><small>Znote v'+VERSION+' · '+EMAIL+'</small>');
+  about.querySelector('button').onclick=()=>{
+    location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent('[Admin Report] Bug Znote v'+VERSION)+'&body='+encodeURIComponent('Gaya: '+set.style+' | Tema: '+set.theme+' | View: '+view+'\nDetail bug:\n')
+  };
+  foot.append(
+    item('trash','Baru dihapus',view==='trash',to('trash'),delCount,'#D9534F'),
+    item('gear','Pengaturan',false,()=>{$('drawer').close();$('settings').showModal()},undefined,'#7A8591'),
+    about
+  );
   $('dl').replaceChildren(hero,stats,box('dh','Jelajahi'),
-    item('notes','Semua catatan',view==='all',to('all'),live.length),
-    item('pin','Disematkan',view==='pin',to('pin'),pins,'#C98A00'),
-    item('check','Checklist',view==='check',to('check'),live.filter(n=>n.kind==='list').length,'#1F9D6B'),
-    item('folder','Arsip',view==='archive',to('archive'),notes.filter(n=>!n.del&&n.arch).length,'#5B7CFA'),
+    item('notes','Semua catatan',view==='all',to('all'),liveCount),
+    item('pin','Disematkan',view==='pin',to('pin'),pinCount,'#C98A00'),
+    item('check','Checklist',view==='check',to('check'),listCount,'#1F9D6B'),
+    item('folder','Arsip',view==='archive',to('archive'),archCount,'#5B7CFA'),
     box('dh','Folder'),
-    ...folders.map((f,i)=>item('folder',f,view==='f:'+f,to('f:'+f),live.filter(n=>n.folder===f).length,colors[i%colors.length])),
+    ...folders.map((f,i)=>item('folder',f,view==='f:'+f,to('f:'+f),folderCounts[f]||0,colors[i%colors.length])),
     item('plus','Folder baru',false,()=>{$('drawer').close();flist();$('fd').showModal()}),
-    box('dh','Tema'),tema,
+    box('dh','Tema cepat'),tema,
     ...(recent.length?[box('dh','Terakhir diubah'),...recent.map(n=>item('text',ttl(n),false,()=>{$('drawer').close();open(n)},when(n.time),'#2F8FA8'))]:[]),
-    foot);
-  foot.append(about);
+    foot
+  );
   seg('qt',[['Terang','light'],['Gelap','dark'],['Sepia','sepia']],set.theme,v=>{set.theme=v;apply();saveNow();render();menu()});
 }
 $('menu').onclick=()=>{menu();$('drawer').showModal();$('drawer').scrollTop=0};
@@ -781,31 +776,20 @@ $('close').onclick=()=>$('settings').close();
 keys.forEach((k,i)=>$(k).oninput=e=>{set.custom[i]=e.target.value;apply();save()});
 $('wfile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  const isGif=f.type==='image/gif'||/\.gif$/i.test(f.name);
-  if(isGif&&f.size>20971520){alert('Ukuran GIF melebihi batas aman 20 MB.');return}
+  if(f.type==='image/gif'||/\.gif$/i.test(f.name)){
+    alert('Fitur wallpaper GIF sudah dihapus demi performa lebih ringan. Silakan pilih foto statis.');
+    return;
+  }
   const url=URL.createObjectURL(f);
   try{
     const img=new Image();img.src=url;await img.decode();
-    if(isGif){
-      if(!img.naturalHeight||!img.naturalWidth||img.naturalHeight<=img.naturalWidth){
-        alert('Wallpaper GIF harus portrait (tinggi lebih besar dari lebar).');return;
-      }
-      const data=await new Promise((res,rej)=>{
-        const r=new FileReader();
-        r.onload=()=>res(r.result);
-        r.onerror=()=>rej(new Error('read'));
-        r.readAsDataURL(f);
-      });
-      if(typeof data!=='string'||!data.startsWith('data:image/gif')){alert('GIF tidak bisa dibaca.');return}
-      openGifCrop(data,img.naturalWidth,img.naturalHeight);return;
-    }
-    let side=1280,q=.75,data;
+    let side=1200,q=.72,data;
     do{
       const k=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement('canvas');
       c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
       data=c.toDataURL('image/jpeg',q);side*=.8;q-=.05;
-    }while(data.length>650000&&side>400);
+    }while(data.length>520000&&side>420);
     try{localStorage.setItem('wall',JSON.stringify(data))}
     catch(err){alert('Penyimpanan tidak cukup untuk foto ini.');return}
     photo=data;set.wall='photo';apply();saveNow();
@@ -840,91 +824,6 @@ $('file').onchange=async e=>{
 };
 
 
-let pendingGifData='',pendingGifW=0,pendingGifH=0,gcMode='full',gcScale=1,gcX=0,gcY=0;
-function renderCropPreview(){
-  const stage=$('gcstage'),frame=$('gcframe'),img=$('gcimg');
-  if(!pendingGifW||!pendingGifH)return;
-  const sw=stage.clientWidth||260,sh=stage.clientHeight||420;
-  const ratio=pendingGifW/pendingGifH;
-  let fw=sw,fh=fw/ratio;
-  if(fh>sh*0.92){fh=sh*0.92;fw=fh*ratio}
-  frame.style.width=Math.round(fw)+'px';
-  frame.style.height=Math.round(fh)+'px';
-  const effScale=gcMode==='full'?1:gcScale;
-  const maxShiftX=Math.max(0,(effScale-1)*fw*0.5);
-  const maxShiftY=Math.max(0,(effScale-1)*fh*0.5);
-  gcX=Math.max(-1,Math.min(1,gcX));
-  gcY=Math.max(-1,Math.min(1,gcY));
-  const tx=(fw*(1-effScale))*0.5 + gcX*maxShiftX;
-  const ty=(fh*(1-effScale))*0.5 + gcY*maxShiftY;
-  img.style.width=Math.round(fw)+'px';
-  img.style.height=Math.round(fh)+'px';
-  img.style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0) scale('+effScale.toFixed(3)+')';
-  $('gcfull').className=gcMode==='full'?'primary':'';
-  $('gccrop').className=gcMode==='crop'?'primary':'';
-  $('gczoomrow').hidden=gcMode!=='crop';
-  $('gczoom').value=Math.round(effScale*100);
-}
-function openGifCrop(data,w,h){
-  pendingGifData=data;
-  pendingGifW=w||9;
-  pendingGifH=h||16;
-  gcMode='full';gcScale=1;gcX=0;gcY=0;
-  $('gcimg').src=data;
-  if(!$('gifcrop').open)$('gifcrop').showModal();
-  renderCropPreview();
-  requestAnimationFrame(renderCropPreview);
-}
-$('gcfull').onclick=()=>{gcMode='full';gcScale=1;gcX=0;gcY=0;renderCropPreview()};
-$('gccrop').onclick=()=>{gcMode='crop';if(gcScale<1.15)gcScale=1.35;renderCropPreview()};
-$('gccenter').onclick=()=>{gcX=0;gcY=0;renderCropPreview()};
-$('gczoom').oninput=e=>{gcMode='crop';gcScale=Math.max(1,Number(e.target.value)/100);renderCropPreview()};
-{
-  let drag=false,lx=0,ly=0;
-  const f=$('gcframe');
-  f.onpointerdown=e=>{
-    if(gcMode!=='crop')return;
-    drag=true;lx=e.clientX;ly=e.clientY;
-    try{f.setPointerCapture(e.pointerId)}catch(_){}
-  };
-  f.onpointermove=e=>{
-    if(!drag||gcMode!=='crop')return;
-    const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
-    const w=f.clientWidth||200,h=f.clientHeight||320;
-    gcX+=(dx/(w*0.5))*1.4;
-    gcY+=(dy/(h*0.5))*1.4;
-    renderCropPreview();
-  };
-  const endDrag=()=>{drag=false};
-  f.onpointerup=endDrag;f.onpointercancel=endDrag;
-}
-$('gccancel').onclick=()=>{pendingGifData='';$('gifcrop').close()};
-function persistWallData(dataToSave){
-  try{
-    localStorage.setItem('wall',JSON.stringify(dataToSave));
-    return true;
-  }catch(err){
-    return false;
-  }
-}
-$('gcapply').onclick=()=>{
-  const dataToSave=pendingGifData||$('gcimg').getAttribute('src')||'';
-  if(!dataToSave)return;
-  const savedToStorage=persistWallData(dataToSave);
-  photo=dataToSave;
-  set.wall='photo';
-  set.wmode=gcMode;
-  set.wscale=gcMode==='crop'?gcScale:1;
-  set.wx=gcMode==='crop'?gcX:0;
-  set.wy=gcMode==='crop'?gcY:0;
-  pendingGifData='';
-  $('gifcrop').close();
-  apply();
-  saveNow();
-  if(!savedToStorage){
-    alert('GIF terpasang untuk sesi ini, tapi ukurannya melebihi batas penyimpanan lokal permanen (sekitar 5 MB) sehingga mungkin perlu dipilih ulang setelah aplikasi ditutup.');
-  }
-};
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 sw();apply();render();
