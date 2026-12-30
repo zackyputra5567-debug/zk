@@ -173,9 +173,10 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 .pi svg{width:14px;height:14px;stroke-width:2.4}
 .nh>span{opacity:1;color:color-mix(in srgb,var(--text) 65%,transparent)}
 .s-default .note.pin{box-shadow:none}
-.s-iphone .note{touch-action:pan-y;transition:transform .2s,background-color .15s;user-select:none}
+.s-iphone .note{touch-action:pan-y;transition:transform .16s ease-out,background-color .15s;user-select:none}
 .s-iphone .note[data-sw=pin]{background:color-mix(in srgb,#E6A100 35%,var(--card))}
 .s-iphone .note[data-sw=del]{background:color-mix(in srgb,#E5484D 40%,var(--card))}
+.s-iphone .note.ready{box-shadow:inset 0 0 0 2px var(--accent)}
 .s-iphone #editor[open],.s-iphone #settings[open]{animation:in .25s ease-out}
 @keyframes in{from{transform:translateX(100%)}}
 .s-android .note,.s-android .mi,.s-android .ib,.s-android .row{position:relative;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -230,9 +231,21 @@ html.lg.kaca #q,html.lg.kaca #add{-webkit-backdrop-filter:blur(10px) saturate(1.
 html.lg.kaca .grp{background:var(--glass),color-mix(in srgb,var(--card) 58%,transparent)}
 html.lg.kaca dialog#drawer{background:var(--glass),color-mix(in srgb,var(--bg) 68%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
 html.lg.kaca #drawer::backdrop{background:#0005}
+/* Animasi loading singkat (sekitar 400ms) */
+#splash{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--bg);transition:opacity .22s ease-out}
+#splash.hide{opacity:0;pointer-events:none}
+.sp-box{display:flex;flex-direction:column;align-items:center;gap:10px;animation:spIn .25s ease-out}
+.sp-box img{width:52px;height:52px;border-radius:14px;box-shadow:0 6px 18px #0002}
+.sp-box b{font-size:1.15em;letter-spacing:-.2px}
+.sp-bar{width:84px;height:3px;border-radius:99px;background:color-mix(in srgb,var(--text) 14%,transparent);overflow:hidden}
+.sp-bar i{display:block;width:45%;height:100%;background:var(--accent);border-radius:99px;animation:spSlide .4s ease-in-out infinite alternate}
+@keyframes spIn{from{transform:scale(.95);opacity:.6}}
+@keyframes spSlide{from{transform:translateX(-15%)}to{transform:translateX(135%)}}
+@media (prefers-reduced-motion:reduce){#splash,.sp-box,.sp-bar i{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-box"><img src="icon-192.png" alt=""><b>Znote</b><div class="sp-bar"><i></i></div></div></div>
 <header>
   <div class="top"><button id="menu" class="ib" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button id="view" class="ib"></button><button id="sortbtn" class="ib" aria-label="Urutkan" title="Urutkan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button><button id="gear">Pengaturan</button></div>
   <h1 id="big">Znote</h1>
@@ -407,20 +420,28 @@ function card(n,tr){
   }else gesture(b,n);
   return b;
 }
-// iPhone: geser. Android: tekan lama untuk pilih.
+// iPhone: geser untuk sematkan/hapus dengan indikator ambang batas. Android: tekan lama untuk pilih banyak.
 const sel=new Set();
 function gesture(b,n){
   b.dataset.id=n.id;if(sel.has(n.id))b.classList.add('sel');
-  let x=0,y=0,dx=0,timer,skip=false,side=false;
-  b.onpointerdown=e=>{skip=false;side=false;dx=0;x=e.clientX;y=e.clientY;
-    if(set.style==='android')timer=setTimeout(()=>{skip=true;sel.add(n.id);if(navigator.vibrate)navigator.vibrate(20);render()},450)};
+  let x=0,y=0,dx=0,timer,skip=false,side=false,hapticHit=false;
+  b.onpointerdown=e=>{skip=false;side=false;dx=0;hapticHit=false;x=e.clientX;y=e.clientY;
+    if(set.style==='android')timer=setTimeout(()=>{skip=true;sel.add(n.id);if(navigator.vibrate)navigator.vibrate(20);render()},380)};
   b.onpointermove=e=>{
     const mx=e.clientX-x,my=e.clientY-y;if(Math.hypot(mx,my)>10)clearTimeout(timer);
     if(set.style!=='iphone'||!e.buttons&&e.pointerType==='mouse')return;
     if(!side&&Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.5){side=true;b.setPointerCapture(e.pointerId)}
-    if(side){skip=true;dx=Math.max(-120,Math.min(120,mx));b.style.transform='translateX('+dx+'px)';b.dataset.sw=Math.abs(dx)<80?'':dx>0?'pin':'del'}
+    if(side){
+      skip=true;dx=Math.max(-120,Math.min(120,mx));
+      b.style.transform='translateX('+dx+'px)';
+      const ok=Math.abs(dx)>=80;
+      b.dataset.sw=!ok?'':dx>0?'pin':'del';
+      b.classList.toggle('ready',ok);
+      if(ok&&!hapticHit){hapticHit=true;if(navigator.vibrate)navigator.vibrate(12)}
+      else if(!ok)hapticHit=false;
+    }
   };
-  const reset=()=>{clearTimeout(timer);b.style.transform='';delete b.dataset.sw};
+  const reset=()=>{clearTimeout(timer);b.style.transform='';b.classList.remove('ready');delete b.dataset.sw};
   b.onpointerup=()=>{const d=side?dx:0;reset();side=false;
     if(d>=80){n.pin=!n.pin;save();render()}else if(d<=-80){n.del=Date.now();save();render()}};
   b.onpointercancel=()=>{reset();side=false};
@@ -631,60 +652,9 @@ $('file').onchange=async e=>{
   e.target.value='';
 };
 
-// === SFX Gulir: khusus iPhone & Android (Default hening) ===
-const ScrollSFX=(()=>{
-  let ac,lastT=0,raf=0;
-  const lastY=new WeakMap();
-  const unlock=()=>{
-    try{
-      if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}
-      if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
-    }catch(e){}
-  };
-  ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true,capture:true}));
-  const tick=()=>{
-    const st=set.style;
-    if(st!=='iphone'&&st!=='android')return;
-    unlock();
-    if(!ac||ac.state!=='running')return;
-    const now=performance.now();
-    if(now-lastT<52)return;
-    lastT=now;
-    const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
-    if(st==='iphone'){
-      o.type='sine';
-      o.frequency.setValueAtTime(1650,t);
-      o.frequency.exponentialRampToValueAtTime(780,t+0.014);
-      g.gain.setValueAtTime(0.024,t);
-      g.gain.exponentialRampToValueAtTime(0.0008,t+0.016);
-      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.018);
-    }else{
-      o.type='triangle';
-      o.frequency.setValueAtTime(480,t);
-      o.frequency.exponentialRampToValueAtTime(220,t+0.02);
-      g.gain.setValueAtTime(0.028,t);
-      g.gain.exponentialRampToValueAtTime(0.0008,t+0.024);
-      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.026);
-    }
-  };
-  const handle=e=>{
-    const box=e.target&&e.target.nodeType===1?e.target:null;
-    if(!box)return;
-    const y=box.scrollTop||0;
-    const prev=lastY.get(box)??y;
-    if(Math.abs(y-prev)>=32){
-      lastY.set(box,y);
-      if(!raf){
-        raf=requestAnimationFrame(()=>{raf=0;tick()});
-      }
-    }
-  };
-  for(const el of [document.querySelector('main'),$('drawer'),$('settings'),$('items')])el.addEventListener('scroll',handle,{passive:true});
-  return {tick};
-})();
-
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 sw();apply();render();
+setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(()=>sp.remove(),240)}},380);
 if(broken)alert('Data tersimpan tidak bisa dibaca, jadi penyimpanan otomatis dimatikan agar data lama tidak tertimpa.');
 </script>
 </body>
