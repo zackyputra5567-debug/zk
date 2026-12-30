@@ -265,6 +265,7 @@ html.lg.kaca3 #drawer::backdrop{background:#0006}
 @media (prefers-reduced-motion:reduce){#splash,.sp-box,.sp-bar i,.s-iphone .note,.s-iphone .sw-track,.s-iphone .sw-ico{animation:none!important;transition:none!important}}
 
 dialog#gifcrop{width:min(560px,96vw);max-height:92dvh;padding:16px;border-radius:18px;background:var(--bg);color:var(--text)}
+dialog#gifcrop button.primary{background:var(--accent);color:var(--on);border-color:var(--accent);opacity:1}
 .gc-stage{position:relative;width:100%;aspect-ratio:9/16;max-height:54dvh;margin:10px auto;background:#0d1015;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;display:grid;place-items:center}
 .gc-frame{position:relative;overflow:hidden;border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 0 9999px #0008;touch-action:none}
 .gc-frame img{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
@@ -293,7 +294,7 @@ dialog#gifcrop{width:min(560px,96vw);max-height:92dvh;padding:16px;border-radius
   <select id="fsel" aria-label="Folder"></select>
   <textarea id="body" placeholder="Tulis di sini" aria-label="Isi catatan"></textarea>
   <div id="items" hidden></div>
-  <div class="eh foot"><button id="kind" class="ib"></button><button id="pin" class="ib" aria-label="Sematkan" title="Sematkan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 4H7l3-4zM12 13v8"/></svg></button><button id="share" class="ib" aria-label="Bagikan" title="Bagikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/></svg></button><button id="del" class="ib" aria-label="Hapus" title="Hapus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>
+  <div class="eh foot"><button id="kind" class="ib"></button><button id="pin" class="ib" aria-label="Sematkan" title="Sematkan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 4H7l3-4zM12 13v8"/></svg></button><button id="arch" class="ib" aria-label="Arsipkan" title="Arsipkan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v4H3zM5 10v9h14v-9M10 14h4"/></svg></button><button id="share" class="ib" aria-label="Bagikan" title="Bagikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/></svg></button><button id="del" class="ib" aria-label="Hapus" title="Hapus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>
 </dialog>
 
 <dialog id="fd">
@@ -381,7 +382,7 @@ const keys=['bg','card','text','accent'];
 let broken=false;
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){broken=true;return d}};
 const arr=v=>Array.isArray(v)?v:[];
-const norm=n=>({id:String(n.id||Math.random()),title:String(n.title||''),body:String(n.body||''),kind:n.kind==='list'?'list':'text',items:arr(n.items).map(i=>({t:String((i&&i.t)||''),x:!!(i&&i.x)})),folder:String(n.folder||''),pin:!!n.pin,del:Number(n.del)||0,time:Number(n.time)||Date.now()});
+const norm=n=>({id:String(n.id||Math.random()),title:String(n.title||''),body:String(n.body||''),kind:n.kind==='list'?'list':'text',items:arr(n.items).map(i=>({t:String((i&&i.t)||''),x:!!(i&&i.x)})),folder:String(n.folder||''),pin:!!n.pin,arch:!!n.arch,del:Number(n.del)||0,time:Number(n.time)||Date.now()});
 const raw=load('notes',[]);
 if(!Array.isArray(raw))broken=true;
 let notes=arr(raw).filter(n=>n&&typeof n==='object').map(norm).filter(n=>!n.del||Date.now()-n.del<2592e6);
@@ -492,13 +493,25 @@ function card(n,tr){
   const b=document.createElement(tr?'div':'button');b.className='note'+(n.pin&&!tr?' pin':'');
   const h=document.createElement('div');h.className='nh';h.append(el('b',ttl(n)),el('span',when(tr?n.del:n.time)));
   if(n.pin&&!tr&&set.style==='default'){const i=document.createElement('i');i.className='pi';i.innerHTML=ico('pin');i.setAttribute('aria-label','Disematkan');h.lastChild.prepend(i)}
-  b.append(h,el('p',prev(n)),el('small',[n.pin&&!tr&&set.style==='android'?'Disematkan':'',n.folder].filter(Boolean).join(' · ')));
+  b.append(h,el('p',prev(n)),el('small',[n.pin&&!tr&&set.style==='android'?'Disematkan':'',n.arch?'Diarsipkan':'',n.folder].filter(Boolean).join(' · ')));
   if(tr){
     const a=document.createElement('div');a.className='acts';
     const r=ibtn('restore','Pulihkan'),d=ibtn('trash','Hapus permanen');
     r.onclick=()=>{n.del=0;saveNow();render()};
     d.onclick=()=>{if(confirm('Hapus permanen? Ini tidak bisa dibalikin.')){notes=notes.filter(x=>x!==n);saveNow();render()}};
     a.append(r,d);b.append(a);
+    return b;
+  }
+  if(view==='archive'){
+    const a=document.createElement('div');a.className='acts';
+    const cp=ibtn('share','Salin cepat'),un=ibtn('restore','Keluarkan dari arsip');
+    cp.onclick=e=>{
+      e.stopPropagation();
+      const txt=ttl(n)+'\n\n'+(n.kind==='list'?n.items.map(i=>(i.x?'[x] ':'[ ] ')+i.t).join('\n'):n.body);
+      navigator.clipboard?.writeText(txt).then(()=>alert('Catatan disalin.')).catch(()=>alert('Gagal menyalin.'));
+    };
+    un.onclick=e=>{e.stopPropagation();n.arch=false;saveNow();render()};
+    a.append(cp,un);b.append(a);
     return b;
   }
   if(set.style==='iphone'){
@@ -603,7 +616,7 @@ document.addEventListener('pointerdown',e=>{
 
 function chips(){
   const mk=(t,v)=>{const b=el('button',t);b.className='chip'+(view===v?' on':'');b.onclick=()=>{view=v;render()};return b};
-  $('big').textContent={trash:'Baru dihapus',pin:'Disematkan',check:'Checklist'}[view]||'Znote';
+  $('big').textContent={trash:'Baru dihapus',pin:'Disematkan',check:'Checklist',archive:'Arsip'}[view]||'Znote';
   $('chips').replaceChildren(...(folders.length&&view!=='trash'?[mk('Semua','all'),...folders.map(f=>mk(f,'f:'+f))]:[]));
 }
 
@@ -614,7 +627,14 @@ function render(){
   requestAnimationFrame(()=>{
     renderQueued=false;
     const q=$('q').value.toLowerCase(),tr=view==='trash',s=set.sort;
-    let l=notes.filter(n=>tr?n.del:!n.del&&(view==='all'||(view==='pin'?n.pin:view==='check'?n.kind==='list':n.folder===view.slice(2))));
+    const ar=view==='archive';
+    let l=notes.filter(n=>{
+      if(tr)return !!n.del;
+      if(n.del)return false;
+      if(ar)return !!n.arch;
+      if(n.arch)return false;
+      return view==='all'||(view==='pin'?n.pin:view==='check'?n.kind==='list':n.folder===view.slice(2));
+    });
     if(q)l=l.filter(n=>(n.title+' '+n.body+' '+n.items.map(i=>i.t).join(' ')).toLowerCase().includes(q));
     l.sort((a,b)=>(tr?0:b.pin-a.pin)||(s==='old'?a.time-b.time:s==='az'?ttl(a).localeCompare(ttl(b),'id'):b.time-a.time));
     const frag=document.createDocumentFragment();
@@ -629,8 +649,8 @@ function render(){
       });
     }else l.forEach(n=>frag.append(card(n,tr)));
     $('list').replaceChildren(frag);
-    $('empty').textContent=l.length?'':q?'Tidak ada yang cocok.':tr?'Sampah kosong. Catatan terhapus disimpan di sini 30 hari.':view==='pin'?'Belum ada catatan yang disematkan.':view==='check'?'Belum ada checklist.':'Belum ada catatan. Ketuk tombol +.';
-    $('add').hidden=tr;$('purge').hidden=!(tr&&l.length);
+    $('empty').textContent=l.length?'':q?'Tidak ada yang cocok.':tr?'Sampah kosong. Catatan terhapus disimpan di sini 30 hari.':ar?'Belum ada catatan yang diarsipkan.':view==='pin'?'Belum ada catatan yang disematkan.':view==='check'?'Belum ada checklist.':'Belum ada catatan. Ketuk tombol +.';
+    $('add').hidden=tr||ar;$('purge').hidden=!(tr&&l.length);
     chips();selbar();
   });
 }
@@ -654,7 +674,10 @@ function row(it,i){
   x.onclick=()=>{cur.items.splice(i,1);touch(1);body()};
   d.append(c,t,x);return d;
 }
-function pinState(){$('pin').classList.toggle('on',cur.pin);setIcon('pin','pin',cur.pin?'Lepas sematan':'Sematkan');$('pin').setAttribute('aria-pressed',cur.pin)}
+function pinState(){
+  $('pin').classList.toggle('on',cur.pin);setIcon('pin','pin',cur.pin?'Lepas sematan':'Sematkan');$('pin').setAttribute('aria-pressed',cur.pin);
+  $('arch').classList.toggle('on',!!cur.arch);$('arch').title=cur.arch?'Keluarkan dari arsip':'Arsipkan';$('arch').setAttribute('aria-label',cur.arch?'Keluarkan dari arsip':'Arsipkan');$('arch').setAttribute('aria-pressed',!!cur.arch);
+}
 function body(){
   const L=cur.kind==='list';
   $('body').hidden=L;$('items').hidden=!L;setIcon('kind',L?'text':'check',L?'Jadi teks':'Jadi checklist');
@@ -683,7 +706,8 @@ $('kind').onclick=()=>{
 };
 $('undo').onclick=()=>go(-1);
 $('redo').onclick=()=>go(1);
-$('pin').onclick=()=>{cur.pin=!cur.pin;pinState();touch(1)};
+$('pin').onclick=()=>{cur.pin=!cur.pin;if(cur.pin)cur.arch=false;pinState();touch(1)};
+$('arch').onclick=()=>{cur.arch=!cur.arch;if(cur.arch)cur.pin=false;pinState();touch(1)};
 $('share').onclick=async()=>{
   const t=ttl(cur),x=t+'\n\n'+(cur.kind==='list'?cur.items.map(i=>(i.x?'[x] ':'[ ] ')+i.t).join('\n'):cur.body);
   try{if(navigator.share)await navigator.share({title:t,text:x});else{await navigator.clipboard.writeText(x);alert('Catatan disalin.')}}catch(e){}
@@ -734,6 +758,7 @@ function menu(){
     item('notes','Semua catatan',view==='all',to('all'),live.length),
     item('pin','Disematkan',view==='pin',to('pin'),pins,'#C98A00'),
     item('check','Checklist',view==='check',to('check'),live.filter(n=>n.kind==='list').length,'#1F9D6B'),
+    item('folder','Arsip',view==='archive',to('archive'),notes.filter(n=>!n.del&&n.arch).length,'#5B7CFA'),
     box('dh','Folder'),
     ...folders.map((f,i)=>item('folder',f,view==='f:'+f,to('f:'+f),live.filter(n=>n.folder===f).length,colors[i%colors.length])),
     item('plus','Folder baru',false,()=>{$('drawer').close();flist();$('fd').showModal()}),
@@ -872,8 +897,11 @@ $('gczoom').oninput=e=>{gcMode='crop';gcScale=Math.max(1,Number(e.target.value)/
 }
 $('gccancel').onclick=()=>{pendingGifData='';$('gifcrop').close()};
 $('gcapply').onclick=()=>{
-  if(!pendingGifData)return;
-  photo=pendingGifData;
+  const dataToSave=pendingGifData||$('gcimg').src;
+  if(!dataToSave||!dataToSave.startsWith('data:image/gif'))return;
+  try{localStorage.setItem('wall',JSON.stringify(dataToSave))}
+  catch(err){alert('Penyimpanan lokal browser/WebView penuh untuk GIF ini.');return}
+  photo=dataToSave;
   set.wall='photo';
   set.wmode=gcMode;
   set.wscale=gcMode==='crop'?gcScale:1;
